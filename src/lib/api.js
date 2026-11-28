@@ -4,7 +4,7 @@
  * to a full localStorage-backed store when hosted statically (e.g. GitHub Pages).
  */
 
-const STORAGE_KEY = 'sedona_rsvp_static_store_v1';
+const STORAGE_KEY = 'sedona_rsvp_static_store_v2';
 let mode = 'unknown'; // 'unknown' | 'server' | 'static'
 
 function createInitialStaticState() {
@@ -21,9 +21,9 @@ function createInitialStaticState() {
     nextHouseholdId: 6,
     nextGuestId: 12,
     wedding: {
-      partnerOne: 'Minh',
-      partnerTwo: 'Mei-Ling',
-      monogram: 'M & M',
+      partnerOne: 'Tommy Tran',
+      partnerTwo: 'Maxine Yang',
+      monogram: 'T & M',
       weddingDateLabel: 'October 16 – 18, 2026',
       weddingIsoStart: '2026-10-16',
       weddingIsoEnd: '2026-10-18',

@@ -116,9 +116,9 @@ function seedDatabase() {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     1,
-    'Minh',
-    'Mei-Ling',
-    'M & M',
+    'Tommy Tran',
+    'Maxine Yang',
+    'T & M',
     'October 16 – 18, 2026',
     '2026-10-16',
     '2026-10-18',
