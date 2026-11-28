@@ -1,0 +1,455 @@
+import { DatabaseSync } from 'node:sqlite';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const dataDir = path.join(__dirname, '..', 'data');
+if (!fs.existsSync(dataDir)) {
+  fs.mkdirSync(dataDir, { recursive: true });
+}
+
+const dbPath = path.join(dataDir, 'sedona-rsvp.sqlite');
+export const db = new DatabaseSync(dbPath);
+
+db.exec('PRAGMA foreign_keys = ON;');
+
+export function initDb() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS wedding_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      partner_one TEXT NOT NULL,
+      partner_two TEXT NOT NULL,
+      monogram TEXT NOT NULL,
+      wedding_date_label TEXT NOT NULL,
+      wedding_iso_start TEXT NOT NULL,
+      wedding_iso_end TEXT NOT NULL,
+      rsvp_deadline TEXT NOT NULL,
+      location_label TEXT NOT NULL,
+      venue_name TEXT NOT NULL,
+      venue_address TEXT NOT NULL,
+      story_heading TEXT NOT NULL,
+      story_body TEXT NOT NULL,
+      admin_pin TEXT NOT NULL DEFAULT '8888',
+      allow_open_rsvp INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS events (
+      id TEXT PRIMARY KEY,
+      sort_order INTEGER NOT NULL,
+      title_en TEXT NOT NULL,
+      title_vi TEXT NOT NULL,
+      title_zh TEXT NOT NULL,
+      day_label TEXT NOT NULL,
+      time_label TEXT NOT NULL,
+      venue TEXT NOT NULL,
+      attire TEXT NOT NULL,
+      description TEXT NOT NULL,
+      illustration TEXT NOT NULL,
+      default_invited INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS entrees (
+      id TEXT PRIMARY KEY,
+      sort_order INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      subtitle TEXT NOT NULL,
+      tags TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS households (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      invite_code TEXT NOT NULL UNIQUE,
+      household_name TEXT NOT NULL,
+      email TEXT DEFAULT '',
+      phone TEXT DEFAULT '',
+      invited_events TEXT NOT NULL,
+      allow_plus_one INTEGER NOT NULL DEFAULT 0,
+      rsvp_status TEXT NOT NULL DEFAULT 'pending',
+      companion_pass_code TEXT DEFAULT '',
+      arrival_date TEXT DEFAULT '',
+      departure_date TEXT DEFAULT '',
+      lodging TEXT DEFAULT '',
+      needs_shuttle INTEGER NOT NULL DEFAULT 0,
+      song_request TEXT DEFAULT '',
+      blessing_note TEXT DEFAULT '',
+      updated_at TEXT DEFAULT ''
+    );
+
+    CREATE TABLE IF NOT EXISTS guests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      household_id INTEGER NOT NULL,
+      full_name TEXT NOT NULL,
+      is_plus_one INTEGER NOT NULL DEFAULT 0,
+      is_child INTEGER NOT NULL DEFAULT 0,
+      entree_id TEXT DEFAULT '',
+      dietary_tags TEXT DEFAULT '[]',
+      allergy_notes TEXT DEFAULT '',
+      FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS rsvp_event_responses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      guest_id INTEGER NOT NULL,
+      event_id TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      UNIQUE(guest_id, event_id),
+      FOREIGN KEY (guest_id) REFERENCES guests(id) ON DELETE CASCADE,
+      FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
+    );
+  `);
+
+  const existing = db.prepare('SELECT COUNT(*) as count FROM wedding_settings').get();
+  if (existing.count === 0) {
+    seedDatabase();
+  }
+}
+
+function seedDatabase() {
+  db.prepare(`
+    INSERT INTO wedding_settings (
+      id, partner_one, partner_two, monogram,
+      wedding_date_label, wedding_iso_start, wedding_iso_end,
+      rsvp_deadline, location_label, venue_name, venue_address,
+      story_heading, story_body, admin_pin, allow_open_rsvp
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    1,
+    'Minh',
+    'Mei-Ling',
+    'M & M',
+    'October 16 – 18, 2026',
+    '2026-10-16',
+    '2026-10-18',
+    'August 15, 2026',
+    'Sedona, Arizona',
+    'Red Rock Courtyard & Mesa Terrace',
+    '525 Boynton Canyon Rd, Sedona, AZ 86336',
+    'Already Married, Finally Celebrating With Everyone We Love',
+    'We made it official quietly, and now we are gathering our families and closest friends among the red rocks of Sedona for a weekend where desert warmth meets our Vietnamese and Taiwanese roots — tea, lanterns, mountain sunset, and one unforgettable table.',
+    '8888',
+    1
+  );
+
+  const insertEvent = db.prepare(`
+    INSERT INTO events (
+      id, sort_order, title_en, title_vi, title_zh,
+      day_label, time_label, venue, attire, description, illustration, default_invited
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const events = [
+    [
+      'welcome-night-market',
+      1,
+      'Welcome Tea & Night Market',
+      'Tiệc Trà & Chợ Đêm Chào Mừng',
+      '迎賓茶會與星空夜市',
+      'Friday, Oct 16',
+      '6:30 PM – 9:30 PM',
+      'Canyon Lantern Courtyard',
+      'Desert Smart Casual',
+      'Settle into Sedona under warm lanterns with high-mountain Taiwanese oolong, boba cocktails, bánh mì sliders, and crispy night-market bites.',
+      'lantern',
+      1,
+    ],
+    [
+      'tea-ceremony',
+      2,
+      'Morning Tea Ceremony',
+      'Lễ Vu Quy & Dâng Trà',
+      '傳統奉茶儀式',
+      'Saturday, Oct 17',
+      '10:00 AM – 11:30 AM',
+      'Sandstone Sun Pavilion',
+      'Áo Dài, Qipao, or Garden Formal',
+      'An intimate morning honoring both families with traditional Vietnamese and Taiwanese tea blessings, lotus blossoms, and cherished elders.',
+      'teapot',
+      0,
+    ],
+    [
+      'ceremony-banquet',
+      3,
+      'Red Rock Vow Renewal & Banquet',
+      'Lễ Tuyên Thệ & Tiệc Cưới',
+      '紅岩證婚與喜宴',
+      'Saturday, Oct 17',
+      '4:30 PM – 11:00 PM',
+      'Mesa Overlook & Starlight Terrace',
+      'Desert Formal (Terracotta, Sage, Gold or Black)',
+      'Golden-hour vows framed by Cathedral Rock, followed by a celebratory Vietnamese-Taiwanese banquet, toasts, and dancing beneath the desert stars.',
+      'mesa',
+      1,
+    ],
+    [
+      'farewell-brunch',
+      4,
+      'Farewell Cà Phê & Dim Sum',
+      'Cà Phê Sáng & Điểm Tâm Chia Tay',
+      '惜別早茶與越式咖啡',
+      'Sunday, Oct 18',
+      '10:00 AM – 12:30 PM',
+      'Agave Patio',
+      'Relaxed Travel Chic',
+      'One last slow morning together over Vietnamese iced coffee, jasmine tea, warm scallion pancakes, and pastries before heading home or exploring Sedona.',
+      'coffee',
+      1,
+    ],
+  ];
+
+  for (const e of events) insertEvent.run(...e);
+
+  const insertEntree = db.prepare(`
+    INSERT INTO entrees (id, sort_order, name, subtitle, tags) VALUES (?, ?, ?, ?, ?)
+  `);
+
+  const entrees = [
+    [
+      'short-rib',
+      1,
+      'Lemongrass & Five-Spice Braised Short Rib',
+      'Charred scallion mash, pickled lotus stem, tamarind-shallot jus',
+      JSON.stringify(['Gluten-Free', 'Signature']),
+    ],
+    [
+      'sea-bass',
+      2,
+      'Steamed Ginger-Oolong Chilean Sea Bass',
+      'Baby bok choy, crispy ginger threads, toasted sesame jasmine rice',
+      JSON.stringify(['Pescatarian', 'Dairy-Free']),
+    ],
+    [
+      'lotus-claypot',
+      3,
+      'Golden Tofu & Lotus Root Claypot',
+      'King oyster mushrooms, roasted desert squash, aromatic herb broth',
+      JSON.stringify(['Vegan', 'Gluten-Free']),
+    ],
+    [
+      'kids-bowl',
+      4,
+      'Little Traveler Noodle Bowl (Kids)',
+      'Warm buttered rice noodles, tender honey-soy chicken, fresh fruit',
+      JSON.stringify(['Kids Menu']),
+    ],
+  ];
+
+  for (const m of entrees) insertEntree.run(...m);
+
+  const allEvents = JSON.stringify([
+    'welcome-night-market',
+    'tea-ceremony',
+    'ceremony-banquet',
+    'farewell-brunch',
+  ]);
+  const mainEvents = JSON.stringify([
+    'welcome-night-market',
+    'ceremony-banquet',
+    'farewell-brunch',
+  ]);
+
+  const insertHousehold = db.prepare(`
+    INSERT INTO households (
+      invite_code, household_name, email, phone, invited_events,
+      allow_plus_one, rsvp_status, companion_pass_code,
+      arrival_date, departure_date, lodging, needs_shuttle,
+      song_request, blessing_note, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const insertGuest = db.prepare(`
+    INSERT INTO guests (household_id, full_name, is_plus_one, is_child, entree_id, dietary_tags, allergy_notes)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const insertResp = db.prepare(`
+    INSERT INTO rsvp_event_responses (guest_id, event_id, status) VALUES (?, ?, ?)
+  `);
+
+  // Household 1: Pending family invited to ALL 4 events (including Tea Ceremony)
+  const h1 = insertHousehold.run(
+    'LOTUS26',
+    'The Nguyen Family',
+    'linh.nguyen@example.com',
+    '',
+    allEvents,
+    0,
+    'pending',
+    '',
+    '',
+    '',
+    '',
+    0,
+    '',
+    '',
+    ''
+  ).lastInsertRowid;
+  for (const name of ['Linh Nguyen', 'Tuan Nguyen', 'Mai Nguyen']) {
+    const gid = insertGuest.run(h1, name, 0, name === 'Mai Nguyen' ? 1 : 0, '', '[]', '').lastInsertRowid;
+    for (const ev of JSON.parse(allEvents)) insertResp.run(gid, ev, 'pending');
+  }
+
+  // Household 2: Pending family (Taiwanese side) invited to ALL 4 events
+  const h2 = insertHousehold.run(
+    'OOLONG26',
+    'The Chen-Lin Household',
+    'wei.chen@example.com',
+    '',
+    allEvents,
+    0,
+    'pending',
+    '',
+    '',
+    '',
+    '',
+    0,
+    '',
+    '',
+    ''
+  ).lastInsertRowid;
+  for (const name of ['Wei-Ting Chen', 'Shu-Fen Lin']) {
+    const gid = insertGuest.run(h2, name, 0, 0, '', '[]', '').lastInsertRowid;
+    for (const ev of JSON.parse(allEvents)) insertResp.run(gid, ev, 'pending');
+  }
+
+  // Household 3: Pending friend with a Plus-One (3 main events)
+  const h3 = insertHousehold.run(
+    'MESA26',
+    'Alex Tran & Guest',
+    'alex.tran@example.com',
+    '',
+    mainEvents,
+    1,
+    'pending',
+    '',
+    '',
+    '',
+    '',
+    0,
+    '',
+    '',
+    ''
+  ).lastInsertRowid;
+  const g3a = insertGuest.run(h3, 'Alex Tran', 0, 0, '', '[]', '').lastInsertRowid;
+  const g3b = insertGuest.run(h3, 'Guest of Alex Tran', 1, 0, '', '[]', '').lastInsertRowid;
+  for (const gid of [g3a, g3b]) {
+    for (const ev of JSON.parse(mainEvents)) insertResp.run(gid, ev, 'pending');
+  }
+
+  // Household 4: Already confirmed friends (so Admin Studio immediately shows rich live data!)
+  const h4 = insertHousehold.run(
+    'SUNSET26',
+    'Hannah Wu & Jordan Reyes',
+    'hannah.wu@example.com',
+    '(480) 555-0194',
+    mainEvents,
+    0,
+    'attending',
+    'SED-4821',
+    '2026-10-16',
+    '2026-10-19',
+    "L'Auberge de Sedona",
+    1,
+    'September — Earth, Wind & Fire',
+    'So thrilled to finally celebrate you two under the Sedona stars! Chúc trăm năm hạnh phúc & 百年好合!',
+    '2026-11-20T18:30:00.000Z'
+  ).lastInsertRowid;
+  const g4a = insertGuest.run(
+    h4,
+    'Hannah Wu',
+    0,
+    0,
+    'sea-bass',
+    JSON.stringify(['Shellfish Allergy']),
+    'No shrimp or crab please'
+  ).lastInsertRowid;
+  const g4b = insertGuest.run(
+    h4,
+    'Jordan Reyes',
+    0,
+    0,
+    'short-rib',
+    JSON.stringify([]),
+    ''
+  ).lastInsertRowid;
+  for (const gid of [g4a, g4b]) {
+    for (const ev of JSON.parse(mainEvents)) insertResp.run(gid, ev, 'attending');
+  }
+
+  // Household 5: Confirmed family member
+  const h5 = insertHousehold.run(
+    'JADE26',
+    'Kevin & Chloe Pham',
+    'kevin.pham@example.com',
+    '(650) 555-0148',
+    allEvents,
+    0,
+    'attending',
+    'SED-7319',
+    '2026-10-15',
+    '2026-10-18',
+    'Enchantment Resort',
+    1,
+    'Beyond — Leon Bridges',
+    'Cannot wait for the morning tea ceremony and boba in the desert!',
+    '2026-11-22T21:15:00.000Z'
+  ).lastInsertRowid;
+  const g5a = insertGuest.run(h5, 'Kevin Pham', 0, 0, 'short-rib', JSON.stringify([]), '').lastInsertRowid;
+  const g5b = insertGuest.run(
+    h5,
+    'Chloe Pham',
+    0,
+    0,
+    'lotus-claypot',
+    JSON.stringify(['Vegan']),
+    ''
+  ).lastInsertRowid;
+  for (const gid of [g5a, g5b]) {
+    for (const ev of JSON.parse(allEvents)) insertResp.run(gid, ev, 'attending');
+  }
+}
+
+export function hydrateHousehold(householdRow) {
+  if (!householdRow) return null;
+  const guests = db
+    .prepare('SELECT * FROM guests WHERE household_id = ? ORDER BY is_plus_one ASC, id ASC')
+    .all(householdRow.id);
+
+  const respStmt = db.prepare('SELECT event_id, status FROM rsvp_event_responses WHERE guest_id = ?');
+
+  return {
+    id: householdRow.id,
+    inviteCode: householdRow.invite_code,
+    householdName: householdRow.household_name,
+    email: householdRow.email || '',
+    phone: householdRow.phone || '',
+    invitedEvents: JSON.parse(householdRow.invited_events || '[]'),
+    allowPlusOne: Boolean(householdRow.allow_plus_one),
+    rsvpStatus: householdRow.rsvp_status,
+    companionPassCode: householdRow.companion_pass_code || '',
+    arrivalDate: householdRow.arrival_date || '',
+    departureDate: householdRow.departure_date || '',
+    lodging: householdRow.lodging || '',
+    needsShuttle: Boolean(householdRow.needs_shuttle),
+    songRequest: householdRow.song_request || '',
+    blessingNote: householdRow.blessing_note || '',
+    updatedAt: householdRow.updated_at || '',
+    guests: guests.map((g) => {
+      const responses = {};
+      for (const r of respStmt.all(g.id)) {
+        responses[r.event_id] = r.status;
+      }
+      return {
+        id: g.id,
+        fullName: g.full_name,
+        isPlusOne: Boolean(g.is_plus_one),
+        isChild: Boolean(g.is_child),
+        entreeId: g.entree_id || '',
+        dietaryTags: JSON.parse(g.dietary_tags || '[]'),
+        allergyNotes: g.allergy_notes || '',
+        eventResponses: responses,
+      };
+    }),
+  };
+}
