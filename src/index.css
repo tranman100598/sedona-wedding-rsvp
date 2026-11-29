@@ -2565,6 +2565,592 @@ a {
   }
 }
 
+/* =========================================================
+   THE DIGITAL YES × SEDONA × TLAQUEPAQUE 2-ACT ENTRANCE
+   ========================================================= */
+
+.entrance-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  background: #f7ecdf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.55s ease;
+}
+
+.entrance-overlay.phase-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.entrance-skip-btn {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 135;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 239, 0.55);
+  background: rgba(43, 31, 26, 0.42);
+  backdrop-filter: blur(8px);
+  color: #fff8ef;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.14s ease;
+}
+
+.entrance-skip-btn:hover {
+  background: rgba(43, 31, 26, 0.65);
+}
+
+.entrance-skip-btn:active {
+  transform: scale(0.95);
+}
+
+/* Multi-Plane 2D Walkthrough World */
+.walkthrough-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wt-layer {
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+.wt-sedona-bg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(1);
+  transform-origin: 50% 52%;
+  transition: transform 2.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wt-tlaquepaque-arch {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(0.98);
+  transform-origin: 50% 56%;
+  transition: transform 2.05s cubic-bezier(0.2, 0.85, 0.28, 1);
+}
+
+.wt-greenery-left {
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 52%;
+  max-width: 520px;
+  transform: translateX(0) scale(1);
+  transform-origin: left center;
+  transition: transform 1.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.5s ease;
+}
+
+.wt-greenery-right {
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 52%;
+  max-width: 520px;
+  transform: translateX(0) scale(1);
+  transform-origin: right center;
+  transition: transform 1.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.5s ease;
+}
+
+.wt-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(43, 27, 20, 0.24) 0%,
+    rgba(43, 27, 20, 0.44) 100%
+  );
+  opacity: 1;
+  transition: opacity 0.9s ease;
+}
+
+/* Subtle anticipation lift when opening the envelope */
+.phase-opening .wt-veil {
+  opacity: 0.48;
+}
+
+.phase-opening .wt-tlaquepaque-arch {
+  transform: scale(1.03);
+}
+
+.phase-opening .wt-greenery-left {
+  transform: translateX(-6%) scale(1.03);
+}
+
+.phase-opening .wt-greenery-right {
+  transform: translateX(6%) scale(1.03);
+}
+
+/* Act 2: Entering Tlaquepaque archway & parting lush sycamore greenery with Sedona glowing behind */
+.phase-entering .wt-veil,
+.phase-fading .wt-veil {
+  opacity: 0.12;
+}
+
+.phase-entering .wt-sedona-bg {
+  transform: scale(1.1);
+}
+
+.phase-fading .wt-sedona-bg {
+  transform: scale(1.14);
+}
+
+.phase-entering .wt-tlaquepaque-arch {
+  transform: scale(1.48);
+}
+
+.phase-fading .wt-tlaquepaque-arch {
+  transform: scale(1.62);
+}
+
+.phase-entering .wt-greenery-left,
+.phase-fading .wt-greenery-left {
+  transform: translateX(-68%) scale(1.22);
+  opacity: 0.35;
+}
+
+.phase-entering .wt-greenery-right,
+.phase-fading .wt-greenery-right {
+  transform: translateX(68%) scale(1.22);
+  opacity: 0.35;
+}
+
+/* Welcome Crest emerging inside the Tlaquepaque Archway in Act 2 */
+.wt-welcome-banner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  opacity: 0;
+  transform: translateY(18px) scale(0.92);
+  transition: opacity 0.85s ease 0.25s, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+
+.phase-entering .wt-welcome-banner,
+.phase-fading .wt-welcome-banner {
+  opacity: 1;
+  transform: translateY(-6px) scale(1.02);
+}
+
+.wt-welcome-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fffaf2;
+  text-shadow: 0 2px 14px rgba(43, 24, 16, 0.7);
+  margin: 0 0 8px;
+}
+
+.wt-welcome-names {
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 6.2vw, 3.6rem);
+  font-weight: 500;
+  color: #fffdf9;
+  line-height: 1.08;
+  text-shadow: 0 4px 22px rgba(43, 24, 16, 0.62);
+  margin: 0;
+}
+
+.wt-welcome-date {
+  margin-top: 10px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(43, 27, 20, 0.42);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 248, 239, 0.36);
+  color: #fff8ef;
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+}
+
+/* Act 1: Tactile Sealed 3D Envelope Stage */
+.envelope-stage {
+  position: relative;
+  z-index: 125;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px 16px;
+  text-align: center;
+  transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phase-entering .envelope-stage,
+.phase-fading .envelope-stage {
+  opacity: 0;
+  transform: translateY(72px) scale(0.9);
+  pointer-events: none;
+}
+
+.envelope-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.envelope-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff6ea;
+  text-shadow: 0 2px 12px rgba(43, 24, 16, 0.65);
+}
+
+.envelope-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 5.5vw, 2.95rem);
+  font-weight: 500;
+  color: #fffdf9;
+  text-shadow: 0 3px 18px rgba(43, 24, 16, 0.58);
+  line-height: 1.1;
+}
+
+.envelope-heading span {
+  font-style: italic;
+  color: #f6cfa9;
+  margin: 0 6px;
+}
+
+.envelope-button {
+  background: none;
+  border: none;
+  padding: 12px 6px 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phase-sealed .envelope-button:hover {
+  transform: translateY(-4px) scale(1.015);
+}
+
+.phase-sealed .envelope-button:active {
+  transform: scale(0.975);
+}
+
+.envelope-3d {
+  position: relative;
+  width: min(336px, 84vw);
+  aspect-ratio: 340 / 224;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  animation: envelopeFloat 4.6s ease-in-out infinite;
+}
+
+.phase-opening .envelope-3d,
+.phase-entering .envelope-3d {
+  animation: none;
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f6ece0;
+  border: 1px solid rgba(164, 74, 52, 0.32);
+  box-shadow: 0 28px 58px -16px rgba(34, 18, 12, 0.52);
+}
+
+.envelope-liner-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.envelope-card-insert {
+  position: absolute;
+  z-index: 2;
+  left: 7%;
+  right: 7%;
+  top: 9%;
+  bottom: 9%;
+  background: #fffdf8;
+  border-radius: 6px;
+  padding: 10px;
+  box-shadow: 0 6px 18px -6px rgba(43, 25, 16, 0.22);
+  transform: translateY(0);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, box-shadow 0.5s ease;
+}
+
+.phase-opening .envelope-card-insert,
+.phase-entering .envelope-card-insert {
+  transform: translateY(-54%) scale(1.03);
+  box-shadow: 0 20px 36px -10px rgba(43, 25, 16, 0.32);
+}
+
+.insert-border {
+  height: 100%;
+  border: 1px solid rgba(182, 85, 60, 0.36);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px;
+  background: linear-gradient(180deg, #fffdf9 0%, #fbf5ec 100%);
+}
+
+.insert-kicker {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--terracotta);
+}
+
+.insert-names {
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 3.6vw, 1.5rem);
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.insert-date {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.envelope-pocket-left,
+.envelope-pocket-right,
+.envelope-pocket-bottom {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.envelope-pocket-left {
+  clip-path: polygon(0 0, 52% 52%, 0 100%);
+  background: linear-gradient(135deg, #ead8c3 0%, #ddc6ab 100%);
+}
+
+.envelope-pocket-right {
+  clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+  background: linear-gradient(225deg, #ecdbc6 0%, #dec7ad 100%);
+}
+
+.envelope-pocket-bottom {
+  clip-path: polygon(0 100%, 50% 47%, 100% 100%);
+  background: linear-gradient(180deg, #f3e6d5 0%, #e4cfb6 100%);
+  filter: drop-shadow(0 -1px 0 rgba(164, 74, 52, 0.24));
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58%;
+  z-index: 4;
+  transform-origin: top center;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(180deg, #f5e9d9 0%, #e5cfb4 100%);
+  filter: drop-shadow(0 5px 8px rgba(43, 25, 16, 0.18));
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, z-index 0s linear 0.26s;
+}
+
+.phase-opening .envelope-flap,
+.phase-entering .envelope-flap {
+  transform: rotateX(-178deg);
+  z-index: 1;
+}
+
+.wax-seal {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 53%;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 34% 30%, #d84d3b 0%, #b12c20 62%, #851d14 100%);
+  box-shadow:
+    0 10px 20px -4px rgba(58, 12, 8, 0.56),
+    inset 0 2px 3px rgba(255, 224, 200, 0.45),
+    inset 0 -3px 6px rgba(56, 10, 6, 0.48);
+  animation: waxPulse 2.4s ease-in-out infinite;
+  transition: opacity 0.3s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wax-seal-inner {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 234, 206, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #fcebd4;
+  text-shadow: 0 1px 2px rgba(68, 14, 10, 0.65);
+}
+
+.phase-opening .wax-seal,
+.phase-entering .wax-seal {
+  animation: none;
+  opacity: 0;
+  transform: translate(-50%, -82%) scale(1.24);
+}
+
+.envelope-hint {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(43, 27, 20, 0.46);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 248, 239, 0.34);
+  color: #fff8ef;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Replay Entrance Trigger on Hero Stationery */
+.replay-entrance-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 85, 60, 0.3);
+  background: var(--bg-blush);
+  color: var(--terracotta-deep);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.replay-entrance-btn:hover {
+  background: #f4dfd5;
+  border-color: var(--terracotta);
+  transform: translateY(-1px);
+}
+
+.replay-entrance-btn:active {
+  transform: scale(0.96);
+}
+
+/* Floating Ambient Music Toggle Pill */
+.music-toggle-pill {
+  position: fixed;
+  left: 14px;
+  bottom: 18px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px -10px rgba(43, 31, 26, 0.32);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.music-toggle-pill:hover {
+  border-color: var(--terracotta);
+}
+
+.music-toggle-pill:active {
+  transform: scale(0.95);
+}
+
+.music-toggle-pill.playing {
+  background: var(--bg-celadon);
+  border-color: var(--sage);
+  color: var(--sage-deep);
+}
+
+.music-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+}
+
+.music-toggle-pill.playing .music-dot {
+  background: var(--sage);
+  animation: waxPulse 1.6s ease-in-out infinite;
+}
+
+@media (max-width: 640px) {
+  .music-toggle-pill.hub-raised {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes envelopeFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes waxPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 10px 20px -4px rgba(58, 12, 8, 0.56),
+      0 0 0 0 rgba(216, 77, 59, 0.45),
+      inset 0 2px 3px rgba(255, 224, 200, 0.45),
+      inset 0 -3px 6px rgba(56, 10, 6, 0.48);
+  }
+  50% {
+    box-shadow:
+      0 12px 24px -4px rgba(58, 12, 8, 0.62),
+      0 0 0 11px rgba(216, 77, 59, 0),
+      inset 0 2px 3px rgba(255, 224, 200, 0.5),
+      inset 0 -3px 6px rgba(56, 10, 6, 0.48);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

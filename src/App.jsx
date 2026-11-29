@@ -10,7 +10,11 @@ import { AdminStudio } from './components/AdminStudio.jsx';
 import { CompanionHub } from './components/CompanionHub.jsx';
 import { AuthModal } from './components/AuthModal.jsx';
 import { Toast } from './components/Toast.jsx';
+import { EnvelopeEntrance } from './components/EnvelopeEntrance.jsx';
 import { DoubleHappinessSeal } from './components/Illustrations.jsx';
+import { startAmbientMelody, stopAmbientMelody } from './lib/ambientAudio.js';
+
+const ENTRANCE_SEEN_KEY = 'sedona_entrance_seen_v1';
 
 export default function App() {
   const [lang, setLang] = useState('en');
@@ -18,6 +22,11 @@ export default function App() {
   const [config, setConfig] = useState(null);
   const [error, setError] = useState('');
   const [initialCode, setInitialCode] = useState('');
+
+  // The Digital Yes–inspired 2-Act Sedona × Tlaquepaque Envelope Entrance & Ambient Sound
+  const [showEntrance, setShowEntrance] = useState(false);
+  const [entranceIsReplay, setEntranceIsReplay] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
 
   // Unified guest account session + household
   const [session, setSession] = useState(null);
@@ -65,6 +74,7 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
     const claim = params.get('claim');
+    const forceEntrance = params.get('entrance') === '1';
 
     if (claim) {
       setInitialClaimCode(claim);
@@ -87,8 +97,46 @@ export default function App() {
       hydrateSessionHousehold(saved).then((hh) => {
         if (hh) setView('hub');
       });
+      if (forceEntrance) {
+        setEntranceIsReplay(true);
+        setShowEntrance(true);
+      }
+      return;
+    }
+
+    const alreadySeen =
+      typeof sessionStorage !== 'undefined' && sessionStorage.getItem(ENTRANCE_SEEN_KEY) === '1';
+    if (forceEntrance || !alreadySeen) {
+      setEntranceIsReplay(forceEntrance);
+      setShowEntrance(true);
     }
   }, [loadWedding, hydrateSessionHousehold]);
+
+  const handleEntranceComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem(ENTRANCE_SEEN_KEY, '1');
+    } catch {
+      // ignore private-mode storage errors
+    }
+    setShowEntrance(false);
+    setEntranceIsReplay(false);
+  }, []);
+
+  function handleReplayEntrance() {
+    setEntranceIsReplay(true);
+    setShowEntrance(true);
+  }
+
+  function handleToggleMusic() {
+    if (musicOn) {
+      stopAmbientMelody();
+      setMusicOn(false);
+      showToast('Ambient melody muted');
+    } else if (startAmbientMelody()) {
+      setMusicOn(true);
+      showToast('Playing gentle Sedona harp melody');
+    }
+  }
 
   function handleJumpTo(sectionId) {
     if (view !== 'guest') {
@@ -142,6 +190,15 @@ export default function App() {
 
   return (
     <>
+      {showEntrance && (
+        <EnvelopeEntrance
+          wedding={config.wedding}
+          isReplay={entranceIsReplay}
+          onComplete={handleEntranceComplete}
+          onMusicStarted={() => setMusicOn(true)}
+        />
+      )}
+
       <Header
         wedding={config.wedding}
         lang={lang}
@@ -187,6 +244,7 @@ export default function App() {
               copy={copy}
               onJumpTo={handleJumpTo}
               onNotify={showToast}
+              onReplayEntrance={handleReplayEntrance}
             />
             <QuickRsvp
               wedding={config.wedding}
@@ -218,6 +276,20 @@ export default function App() {
         onAuthenticated={handleAuthenticated}
       />
 
+      {!showEntrance && (
+        <button
+          id="ambient-music-toggle"
+          type="button"
+          className={`music-toggle-pill ${musicOn ? 'playing' : ''} ${view === 'hub' ? 'hub-raised' : ''}`}
+          onClick={handleToggleMusic}
+          aria-pressed={musicOn}
+          aria-label={musicOn ? 'Mute ambient wedding melody' : 'Play gentle ambient wedding melody'}
+        >
+          <span className="music-dot" aria-hidden="true" />
+          <span>{musicOn ? 'Music On' : 'Play Music'}</span>
+        </button>
+      )}
+
       <Toast message={toastMsg} />
 
       <footer className={`site-footer ${view === 'hub' ? 'hub-footer-pad' : ''}`}>
@@ -232,7 +304,15 @@ export default function App() {
           <p style={{ marginTop: 4, fontSize: '0.78rem' }}>
             Chúc Trăm Năm Hạnh Phúc · 百年好合
           </p>
-          <div style={{ marginTop: 14 }}>
+          <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <button
+              id="footer-replay-entrance-btn"
+              type="button"
+              className="footer-admin-link"
+              onClick={handleReplayEntrance}
+            >
+              ✦ Replay Envelope Entrance
+            </button>
             <button
               id="footer-host-studio-btn"
               type="button"

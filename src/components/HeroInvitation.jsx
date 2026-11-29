@@ -6,7 +6,7 @@ import {
 } from './Illustrations.jsx';
 import { CalendarQuickAdd } from './CalendarQuickAdd.jsx';
 
-export function HeroInvitation({ wedding, events = [], copy, onJumpTo, onNotify }) {
+export function HeroInvitation({ wedding, events = [], copy, onJumpTo, onNotify, onReplayEntrance }) {
   return (
     <section id="invitation" className="hero-section" style={{ paddingBottom: 14 }}>
       <div className="container">
@@ -69,6 +69,19 @@ export function HeroInvitation({ wedding, events = [], copy, onJumpTo, onNotify 
                 Quick Planning Info
               </button>
             </div>
+
+            {onReplayEntrance && (
+              <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center' }}>
+                <button
+                  id="hero-replay-entrance-btn"
+                  type="button"
+                  className="replay-entrance-btn"
+                  onClick={onReplayEntrance}
+                >
+                  ✦ Replay Envelope &amp; Venue Entrance
+                </button>
+              </div>
+            )}
 
             <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--line)' }}>
               <CalendarQuickAdd
