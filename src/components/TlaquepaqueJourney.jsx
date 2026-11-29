@@ -3,9 +3,9 @@ import '../storybook.css';
 import { getHouseholdByCode, lookupHousehold } from '../lib/api.js';
 import { playSealChime, startAmbientMelody } from '../lib/ambientAudio.js';
 import {
-  DoubleHappinessSeal,
+  MonogramCrest,
   EventIllustration,
-  LotusPlumDivider,
+  SycamoreDivider,
   ClayTileRoofCap,
   TalaveraTileCorner,
   TlaquepaqueInfoEmblem,
@@ -330,7 +330,7 @@ export function TlaquepaqueJourney({
               onClick={handleReplayEnvelope}
               title="Back to sealed envelope"
             >
-              <DoubleHappinessSeal size={24} />
+              <MonogramCrest size={26} monogram="T&M" />
               <span>{wedding.monogram}</span>
             </button>
 
@@ -434,7 +434,7 @@ export function TlaquepaqueJourney({
         <div className="gate-scroll-center">
           <div className="envelope-stage">
             <div className="envelope-caption">
-              <p className="envelope-kicker">TRÂN TRỌNG KÍNH MỜI · 誠摯邀請</p>
+              <p className="envelope-kicker">YOU ARE INVITED TO SEDONA</p>
               <h1 className="envelope-heading">
                 {wedding.partnerOne} <span>&amp;</span> {wedding.partnerTwo}
               </h1>
@@ -446,16 +446,18 @@ export function TlaquepaqueJourney({
               type="button"
               className="envelope-button"
               onClick={(e) => handleUnlockWithCode(e)}
-              aria-label="Tap the Double Happiness wax seal to open your wedding invitation"
+              aria-label="Tap the wax seal to open your wedding invitation"
             >
               <div className="envelope-3d">
                 <div className="envelope-back">
                   <svg className="envelope-liner-svg" viewBox="0 0 340 220" fill="none" aria-hidden="true">
                     <rect width="340" height="220" fill="#F6ECE0" />
-                    <g stroke="#B6553C" strokeWidth="1" opacity="0.34">
-                      <path d="M170 26 C178 38, 178 50, 170 60 C162 50, 162 38, 170 26 Z" />
-                      <path d="M170 60 C156 54, 148 42, 150 32 C160 36, 166 46, 170 60 Z" />
-                      <path d="M170 60 C184 54, 192 42, 190 32 C180 36, 174 46, 170 60 Z" />
+                    {/* Subtle Tlaquepaque 3-arch terracotta linework liner */}
+                    <g stroke="#B6553C" strokeWidth="1" opacity="0.28">
+                      <path d="M98 76 V52 C98 38, 134 38, 134 52 V76" />
+                      <path d="M152 76 V48 C152 32, 188 32, 188 48 V76" />
+                      <path d="M206 76 V52 C206 38, 242 38, 242 52 V76" />
+                      <line x1="82" y1="76" x2="258" y2="76" />
                     </g>
                   </svg>
                 </div>
@@ -478,7 +480,7 @@ export function TlaquepaqueJourney({
                 <div className="envelope-flap" />
 
                 <div className="wax-seal">
-                  <span className="wax-seal-inner">囍</span>
+                  <span className="wax-seal-inner monogram-seal-text">T&amp;M</span>
                 </div>
               </div>
             </button>
@@ -507,7 +509,7 @@ export function TlaquepaqueJourney({
                     className="btn btn-primary btn-shimmer gate-unlock-btn"
                     disabled={unlocking}
                   >
-                    {unlocking ? 'Checking…' : 'Open 囍'}
+                    {unlocking ? 'Checking…' : 'Open ✦'}
                   </button>
                 </form>
 
@@ -584,12 +586,12 @@ export function TlaquepaqueJourney({
                     className="replay-entrance-btn"
                     onClick={handleReplayEnvelope}
                   >
-                    {unlockedHousehold ? 'Switch Code 囍' : '✦ Replay Envelope'}
+                    {unlockedHousehold ? 'Switch Code ✦' : '✦ Replay Envelope'}
                   </button>
                 </div>
 
                 <p className="kicker" style={{ marginTop: 12 }}>
-                  {copy.ceremonialKicker}
+                  TOGETHER WITH THEIR FAMILIES · SEDONA, ARIZONA
                 </p>
 
                 <h1 className="journey-hero-names">
@@ -598,7 +600,7 @@ export function TlaquepaqueJourney({
                   {wedding.partnerTwo}
                 </h1>
 
-                <LotusPlumDivider className="journey-divider" />
+                <SycamoreDivider className="journey-divider" />
 
                 <p className="journey-hero-sub">{copy.heroSubtitle}</p>
 
@@ -669,11 +671,11 @@ export function TlaquepaqueJourney({
                 <h2 className="journey-section-title">
                   Already Legally Married — Now Come Celebrate With Us
                 </h2>
-                <LotusPlumDivider className="journey-divider" />
+                <SycamoreDivider className="journey-divider" />
                 <p className="journey-body">
-                  Beneath the sycamore trees, carved adobe arches, and glowing red rocks of{' '}
-                  <strong>Tlaquepaque Arts &amp; Shopping Village</strong>, we’re gathering our
-                  Vietnamese, Taiwanese, and U.S. family and friends for an unforgettable evening.
+                  Beneath the sycamore trees, ivy-covered arches, and glowing red rocks of{' '}
+                  <strong>Tlaquepaque Arts &amp; Shopping Village</strong>, we’re gathering all of
+                  our favorite people in Sedona for an unforgettable evening.
                 </p>
               </div>
 
@@ -872,7 +874,7 @@ export function TlaquepaqueJourney({
                   className="btn btn-primary btn-shimmer guide-next-btn"
                   onClick={() => goToScene(4)}
                 >
-                  Enter Lantern Courtyard to RSVP ↓
+                  Enter Twilight Courtyard to RSVP ↓
                 </button>
               </div>
             </div>
@@ -881,7 +883,7 @@ export function TlaquepaqueJourney({
       </section>
 
       {/* =================================================================
-          SCENE 4: PLAZA DE LAS LINTERNAS — TWILIGHT DIORAMA + RSVP PAVILION
+          SCENE 4: PATIO DE LAS CAMPAÑAS — TWILIGHT COURTYARD & RSVP PAVILION
          ================================================================= */}
       <section className={`${sceneClass(4)} scene-twilight`} aria-hidden={sceneIdx !== 4}>
         <div
@@ -899,8 +901,8 @@ export function TlaquepaqueJourney({
               <div className="twilight-rsvp-heading-wrap scene-stagger-1">
                 <p className="kicker" style={{ color: '#f6d4b5' }}>
                   {unlockedHousehold
-                    ? `PLAZA DE LAS LINTERNAS · ${unlockedHousehold.inviteCode}`
-                    : 'PLAZA DE LAS LINTERNAS · TWILIGHT COURTYARD'}
+                    ? `PATIO DE LAS CAMPAÑAS · ${unlockedHousehold.inviteCode}`
+                    : 'PATIO DE LAS CAMPAÑAS · TWILIGHT COURTYARD'}
                 </p>
                 <h2 className="courtyard-rsvp-heading">
                   {unlockedHousehold

@@ -371,12 +371,15 @@ export function EventIllustration({ type }) {
       return (
         <svg viewBox="0 0 80 80" fill="none" className="event-svg" aria-hidden="true">
           <circle cx="40" cy="40" r="34" fill="#F4EBE0" />
-          <line x1="30" y1="14" x2="30" y2="22" stroke="#A83226" strokeWidth="1.3" />
-          <ellipse cx="30" cy="34" rx="11" ry="11" fill="#D96B4F" opacity="0.24" stroke="#A83226" strokeWidth="1.4" />
-          <line x1="30" y1="45" x2="30" y2="52" stroke="#C59B4E" strokeWidth="1.3" />
-          <path d="M49 52 V30 L60 27 V48" stroke="#445744" strokeWidth="1.5" strokeLinejoin="round" />
-          <circle cx="46.5" cy="52.5" r="3.2" fill="#445744" />
-          <circle cx="57.5" cy="48.5" r="3.2" fill="#445744" />
+          {/* Tlaquepaque courtyard string lights */}
+          <path d="M16 26 Q40 36 64 26" stroke="#5A3E31" strokeWidth="1.3" />
+          <circle cx="26" cy="29" r="3" fill="#E8A94B" stroke="#9B412B" strokeWidth="1" />
+          <circle cx="40" cy="31" r="3.4" fill="#F2C879" stroke="#9B412B" strokeWidth="1" />
+          <circle cx="54" cy="29" r="3" fill="#E8A94B" stroke="#9B412B" strokeWidth="1" />
+          {/* Music notes */}
+          <path d="M35 55 V39 L51 36 V51" stroke="#445744" strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="32.5" cy="55.5" r="3.4" fill="#445744" />
+          <circle cx="48.5" cy="51.5" r="3.4" fill="#445744" />
         </svg>
       );
     default:
@@ -565,69 +568,122 @@ export function TalaveraTileCorner({ className = '' }) {
 export function TlaquepaqueInfoEmblem({ kind }) {
   switch (kind) {
     case 'venue':
+      // Grounded 3-arch ivy-covered courtyard wall + round fountain matching IMG_2987
       return (
         <svg className="alcove-emblem" viewBox="0 0 88 72" fill="none" aria-hidden="true">
-          {/* Sedona sun behind bell tower */}
-          <circle cx="58" cy="22" r="13" fill="#E6A178" opacity="0.45" />
-          {/* Tlaquepaque Campanario Bell Tower & Stone Arch */}
-          <path d="M16 62 V34 H72 V62 Z" fill="#F2E2CE" stroke="#9B412B" strokeWidth="1.5" />
-          <path d="M12 35 L44 22 L76 35 Z" fill="#B6553C" />
-          <path d="M35 26 V13 H53 V26 Z" fill="#F6E8D7" stroke="#9B412B" strokeWidth="1.4" />
-          <path d="M32 14 L44 6 L56 14 Z" fill="#B6553C" />
-          <path d="M40 23 V18 Q44 15 48 18 V23" fill="#C59B4E" />
-          {/* Central arched entry */}
-          <path d="M33 62 V45 C33 37, 55 37, 55 45 V62 Z" fill="#7D4A36" opacity="0.22" stroke="#9B412B" strokeWidth="1.5" />
-          {/* Sycamore foliage accents */}
-          <circle cx="22" cy="54" r="7" fill="#5C735A" opacity="0.88" />
-          <circle cx="66" cy="54" r="7" fill="#5C735A" opacity="0.88" />
-          <line x1="10" y1="62" x2="78" y2="62" stroke="#9B412B" strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="12" y="16" width="64" height="44" rx="2" fill="#466F41" stroke="#31522E" strokeWidth="1.2" />
+          {/* 3 symmetrical stucco arches with stone balustrades */}
+          <path d="M18 40 V28 C18 22, 32 22, 32 28 V40 Z" fill="#F8EFE2" />
+          <path d="M37 40 V28 C37 22, 51 22, 51 28 V40 Z" fill="#F8EFE2" />
+          <path d="M56 40 V28 C56 22, 70 22, 70 28 V40 Z" fill="#F8EFE2" />
+          <rect x="18" y="34" width="14" height="6" fill="#E3D2BE" stroke="#9B6E52" strokeWidth="0.9" />
+          <rect x="37" y="34" width="14" height="6" fill="#E3D2BE" stroke="#9B6E52" strokeWidth="0.9" />
+          <rect x="56" y="34" width="14" height="6" fill="#E3D2BE" stroke="#9B6E52" strokeWidth="0.9" />
+          {/* Lower shaded arches */}
+          <path d="M18 60 V48 C18 44, 32 44, 32 48 V60 Z" fill="#D5C2AD" />
+          <path d="M37 60 V48 C37 44, 51 44, 51 48 V60 Z" fill="#D5C2AD" />
+          <path d="M56 60 V48 C56 44, 70 44, 70 48 V60 Z" fill="#D5C2AD" />
+          {/* Grounded cobblestone base & carved fountain */}
+          <line x1="8" y1="60" x2="80" y2="60" stroke="#8C6E58" strokeWidth="2" strokeLinecap="round" />
+          <ellipse cx="44" cy="59" rx="14" ry="3.5" fill="#DCCBB7" stroke="#7E5D47" strokeWidth="1.2" />
+          <rect x="41.5" y="49" width="5" height="9" fill="#C9B39B" stroke="#7E5D47" strokeWidth="1" />
+          <ellipse cx="44" cy="49" rx="8" ry="2.2" fill="#E8DAC9" stroke="#7E5D47" strokeWidth="1.1" />
         </svg>
       );
     case 'travel':
       return (
         <svg className="alcove-emblem" viewBox="0 0 88 72" fill="none" aria-hidden="true">
           <circle cx="44" cy="24" r="14" fill="#E39469" opacity="0.45" />
-          {/* Sedona Cathedral Rock Silhouette */}
+          {/* Sedona Cathedral Rock Silhouette grounded cleanly on valley floor */}
           <path d="M10 56 L24 34 L31 36 L38 22 L47 22 L53 34 L62 28 L78 56 Z" fill="#B6553C" />
           <path d="M38 22 L47 22 L53 34 L48 56 L32 56 Z" fill="#8C3623" opacity="0.4" />
-          {/* Scenic Oak Creek winding road */}
-          <path d="M44 56 Q34 61 24 65 H64 Q54 61 44 56 Z" fill="#D5B698" />
-          <path d="M44 56 Q42 61 44 65" stroke="#FFF8EF" strokeWidth="1.3" strokeDasharray="3 3" />
-          <line x1="10" y1="56" x2="78" y2="56" stroke="#526652" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M10 56 H78 V64 H10 Z" fill="#526652" opacity="0.85" />
+          <path d="M44 56 L30 64 H58 Z" fill="#D5B698" />
+          <line x1="44" y1="57" x2="44" y2="63" stroke="#FFF8EF" strokeWidth="1.3" strokeDasharray="2.5 2.5" />
         </svg>
       );
     case 'attire':
+      // Grounded Tlaquepaque stone archway + potted terracotta greenery (pure Sedona/Tlaquepaque!)
       return (
         <svg className="alcove-emblem" viewBox="0 0 88 72" fill="none" aria-hidden="true">
-          {/* Hanging silk lantern & desert agave motif */}
-          <line x1="44" y1="8" x2="44" y2="17" stroke="#8B241B" strokeWidth="1.5" />
-          <ellipse cx="44" cy="31" rx="16" ry="14" fill="#C94836" opacity="0.92" />
-          <ellipse cx="44" cy="31" rx="8" ry="14" stroke="#F4C77E" strokeWidth="1.1" fill="none" />
-          <rect x="38" y="16" width="12" height="3" fill="#C59B4E" />
-          <rect x="38" y="45" width="12" height="3" fill="#C59B4E" />
-          <line x1="44" y1="48" x2="44" y2="59" stroke="#C59B4E" strokeWidth="1.5" />
-          {/* Desert sage leaves flanking */}
-          <path d="M24 58 Q30 46 38 56" stroke="#526652" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M64 58 Q58 46 50 56" stroke="#526652" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="24" cy="30" r="3" fill="#C59B4E" opacity="0.7" />
-          <circle cx="64" cy="30" r="3" fill="#C59B4E" opacity="0.7" />
+          {/* Stucco archway grounded on cobblestone base */}
+          <path d="M22 60 V28 C22 14, 66 14, 66 28 V60 Z" fill="#F4E7D7" stroke="#9B412B" strokeWidth="1.5" />
+          <path d="M28 60 V30 C28 19, 60 19, 60 30 V60 Z" fill="#E7D3BC" stroke="#C59B4E" strokeWidth="1.1" />
+          {/* Grounded terracotta pot with lush green courtyard plant */}
+          <path d="M35 50 H53 L50 60 H38 Z" fill="#B6553C" stroke="#853320" strokeWidth="1.1" />
+          <circle cx="44" cy="42" r="9.5" fill="#466F41" />
+          <circle cx="38" cy="44" r="6" fill="#5E8A56" />
+          <circle cx="50" cy="44" r="6" fill="#5E8A56" />
+          <circle cx="44" cy="36" r="2.6" fill="#DF6755" />
+          <line x1="12" y1="60" x2="76" y2="60" stroke="#8C6E58" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       );
     default:
-      // hub / courtyard key
+      // hub / Tlaquepaque courtyard archway with T&M monogram
       return (
         <svg className="alcove-emblem" viewBox="0 0 88 72" fill="none" aria-hidden="true">
-          {/* Tlaquepaque arched courtyard doorway & golden celebration crest */}
-          <path d="M22 60 V30 C22 14, 66 14, 66 30 V60 Z" fill="#F4E5D3" stroke="#9B412B" strokeWidth="1.6" />
-          <path d="M28 60 V32 C28 20, 60 20, 60 32 V60 Z" stroke="#C59B4E" strokeWidth="1.1" fill="none" />
-          <circle cx="44" cy="38" r="12" fill="#A83226" />
-          <text x="44" y="43.5" textAnchor="middle" fill="#FCEBD4" fontSize="13" fontFamily="'Noto Serif TC', serif">
-            囍
+          <path d="M22 60 V28 C22 14, 66 14, 66 28 V60 Z" fill="#F4E5D3" stroke="#9B412B" strokeWidth="1.6" />
+          <path d="M28 60 V30 C28 19, 60 19, 60 30 V60 Z" stroke="#C59B4E" strokeWidth="1.1" fill="none" />
+          <circle cx="44" cy="38" r="13" fill="#B6553C" />
+          <text x="44" y="42.5" textAnchor="middle" fill="#FCF3E6" fontSize="10.5" fontFamily="'Cormorant Garamond', Georgia, serif" fontWeight="600">
+            T&amp;M
           </text>
-          <line x1="14" y1="60" x2="74" y2="60" stroke="#9B412B" strokeWidth="1.6" strokeLinecap="round" />
+          <line x1="14" y1="60" x2="74" y2="60" stroke="#8C6E58" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       );
   }
+}
+
+/**
+ * Pure Sedona × Tlaquepaque Terracotta Monogram Seal (T & M) — zero Asian symbols.
+ */
+export function MonogramCrest({ size = 32, monogram = 'T&M' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="24" cy="24" r="22" fill="#B6553C" />
+      <circle cx="24" cy="24" r="18.5" stroke="#F8E7D2" strokeWidth="1.2" opacity="0.72" />
+      <text
+        x="24"
+        y="28.5"
+        textAnchor="middle"
+        fill="#FFF8EF"
+        fontSize="13.5"
+        fontFamily="'Cormorant Garamond', Georgia, serif"
+        fontWeight="600"
+        letterSpacing="0.04em"
+      >
+        {monogram}
+      </text>
+    </svg>
+  );
+}
+
+/**
+ * Minimal 2D Sedona × Tlaquepaque sycamore leaf & desert terracotta diamond divider.
+ */
+export function SycamoreDivider({ className = '' }) {
+  return (
+    <svg
+      className={className}
+      width="220"
+      height="24"
+      viewBox="0 0 220 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <line x1="10" y1="12" x2="86" y2="12" stroke="#B6553C" strokeWidth="1" opacity="0.55" />
+      <path d="M88 12 Q96 5 103 12 Q96 19 88 12 Z" fill="#526652" opacity="0.82" />
+      <path d="M110 5 L116 12 L110 19 L104 12 Z" fill="#B6553C" opacity="0.88" />
+      <path d="M132 12 Q124 5 117 12 Q124 19 132 12 Z" fill="#526652" opacity="0.82" />
+      <line x1="134" y1="12" x2="210" y2="12" stroke="#B6553C" strokeWidth="1" opacity="0.55" />
+    </svg>
+  );
 }
 
 /**

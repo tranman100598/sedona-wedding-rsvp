@@ -104,6 +104,17 @@
   transform-origin: 50% 54%;
 }
 
+.gate-full-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.monogram-seal-text {
+  font-size: 0.96rem !important;
+  letter-spacing: 0.04em;
+}
+
 .gate-art-green-l {
   top: 0;
   left: 0;
