@@ -1,19 +1,29 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { COPY } from './i18n/copy.js';
-import { getWeddingConfig } from './lib/api.js';
+import { getWeddingConfig, getHouseholdByCode } from './lib/api.js';
+import { getSavedSession, clearSession } from './lib/companionStore.js';
 import { Header } from './components/Header.jsx';
 import { HeroInvitation } from './components/HeroInvitation.jsx';
 import { WeekendSchedule } from './components/WeekendSchedule.jsx';
 import { RsvpFlow } from './components/RsvpFlow.jsx';
 import { AdminStudio } from './components/AdminStudio.jsx';
+import { CompanionHub } from './components/CompanionHub.jsx';
+import { AuthModal } from './components/AuthModal.jsx';
 import { DoubleHappinessSeal } from './components/Illustrations.jsx';
 
 export default function App() {
   const [lang, setLang] = useState('en');
-  const [view, setView] = useState('guest'); // guest | admin
+  const [view, setView] = useState('guest'); // guest | hub | admin
   const [config, setConfig] = useState(null);
   const [error, setError] = useState('');
   const [initialCode, setInitialCode] = useState('');
+
+  // Unified guest account session + household
+  const [session, setSession] = useState(null);
+  const [activeHousehold, setActiveHousehold] = useState(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState('signin');
+  const [initialClaimCode, setInitialClaimCode] = useState('');
 
   const loadWedding = useCallback(async () => {
     try {
@@ -24,17 +34,50 @@ export default function App() {
     }
   }, []);
 
+  const hydrateSessionHousehold = useCallback(async (acct) => {
+    if (!acct?.inviteCode) return;
+    try {
+      const res = await getHouseholdByCode(acct.inviteCode);
+      setSession(acct);
+      setActiveHousehold(res.household);
+      return res.household;
+    } catch {
+      clearSession();
+      setSession(null);
+      setActiveHousehold(null);
+      return null;
+    }
+  }, []);
+
   useEffect(() => {
     loadWedding();
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
+    const claim = params.get('claim');
+
+    if (claim) {
+      setInitialClaimCode(claim);
+      setAuthModalMode('claim');
+      setAuthModalOpen(true);
+      return;
+    }
+
     if (code) {
       setInitialCode(code);
+      setView('guest');
       setTimeout(() => {
         document.getElementById('rsvp')?.scrollIntoView({ behavior: 'smooth' });
       }, 350);
+      return;
     }
-  }, [loadWedding]);
+
+    const saved = getSavedSession();
+    if (saved) {
+      hydrateSessionHousehold(saved).then((hh) => {
+        if (hh) setView('hub');
+      });
+    }
+  }, [loadWedding, hydrateSessionHousehold]);
 
   function handleJumpTo(sectionId) {
     if (view !== 'guest') {
@@ -45,6 +88,23 @@ export default function App() {
     } else {
       document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
     }
+  }
+
+  async function handleAuthenticated(acct) {
+    setAuthModalOpen(false);
+    const hh = await hydrateSessionHousehold(acct);
+    if (hh) {
+      setView('hub');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function handleSignOut() {
+    clearSession();
+    setSession(null);
+    setActiveHousehold(null);
+    setView('guest');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   const copy = COPY[lang] || COPY.en;
@@ -77,10 +137,33 @@ export default function App() {
         view={view}
         setView={setView}
         onJumpTo={handleJumpTo}
+        session={session}
+        onOpenAuth={(mode) => {
+          setAuthModalMode(mode);
+          setAuthModalOpen(true);
+        }}
       />
 
       <main>
-        {view === 'guest' ? (
+        {view === 'hub' && session && activeHousehold ? (
+          <CompanionHub
+            session={session}
+            household={activeHousehold}
+            onHouseholdUpdated={(updated) => setActiveHousehold(updated)}
+            wedding={config.wedding}
+            events={config.events}
+            entrees={config.entrees}
+            lang={lang}
+            copy={copy}
+            onSignOut={handleSignOut}
+          />
+        ) : view === 'admin' ? (
+          <AdminStudio
+            wedding={config.wedding}
+            events={config.events}
+            onWeddingUpdated={loadWedding}
+          />
+        ) : (
           <>
             <HeroInvitation wedding={config.wedding} copy={copy} onJumpTo={handleJumpTo} />
             <WeekendSchedule events={config.events} lang={lang} copy={copy} />
@@ -90,28 +173,36 @@ export default function App() {
               entrees={config.entrees}
               copy={copy}
               initialCode={initialCode}
+              onAccountCreated={(acct, updatedHousehold) => {
+                setSession(acct);
+                setActiveHousehold(updatedHousehold);
+                setView('hub');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
           </>
-        ) : (
-          <AdminStudio
-            wedding={config.wedding}
-            events={config.events}
-            onWeddingUpdated={loadWedding}
-          />
         )}
       </main>
 
-      <footer className="site-footer">
+      <AuthModal
+        isOpen={authModalOpen}
+        initialMode={authModalMode}
+        initialClaimCode={initialClaimCode}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={handleAuthenticated}
+      />
+
+      <footer className={`site-footer ${view === 'hub' ? 'hub-footer-pad' : ''}`}>
         <div className="container">
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
             <DoubleHappinessSeal size={30} />
           </div>
           <p>
             {config.wedding.partnerOne} &amp; {config.wedding.partnerTwo} ·{' '}
-            {config.wedding.locationLabel} · {config.wedding.weddingDateLabel}
+            {config.wedding.venueName} · {config.wedding.weddingDateLabel}
           </p>
           <p style={{ marginTop: 4, fontSize: '0.78rem' }}>
-            Chúc Trăm Năm Hạnh Phúc · 百年好合 · Sedona Companion App Coming Next
+            Chúc Trăm Năm Hạnh Phúc · 百年好合 · Unified Sedona Wedding App
           </p>
         </div>
       </footer>

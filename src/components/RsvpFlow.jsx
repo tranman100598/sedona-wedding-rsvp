@@ -7,6 +7,7 @@ import {
   openRegisterHousehold,
   submitHouseholdRsvp,
 } from '../lib/api.js';
+import { provisionHouseholdAccounts } from '../lib/companionStore.js';
 
 const DIETARY_OPTIONS = [
   'Vegetarian',
@@ -48,8 +49,15 @@ function downloadCalendarFile(wedding, household, events) {
   URL.revokeObjectURL(url);
 }
 
-export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
-  const [step, setStep] = useState(1); // 1: lookup, 2: events, 3: menu, 4: travel/wishes, 5: confirmed
+export function RsvpFlow({
+  wedding,
+  events,
+  entrees,
+  copy,
+  initialCode = '',
+  onAccountCreated,
+}) {
+  const [step, setStep] = useState(1); // 1: lookup, 2: events, 3: menu, 4: travel/account, 5: confirmed
   const [query, setQuery] = useState(initialCode);
   const [matches, setMatches] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -61,6 +69,11 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
   const [openName, setOpenName] = useState('');
   const [openEmail, setOpenEmail] = useState('');
   const [openExtraGuest, setOpenExtraGuest] = useState('');
+
+  // Guest Account created during RSVP
+  const [accountPassword, setAccountPassword] = useState('');
+  const [provisioned, setProvisioned] = useState(null);
+  const [copiedClaim, setCopiedClaim] = useState('');
 
   // Active household form state
   const [household, setHousehold] = useState(null);
@@ -186,12 +199,27 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
     try {
       const data = await submitHouseholdRsvp(household);
       setHousehold(data.household);
+      const acctResult = provisionHouseholdAccounts({
+        household: data.household,
+        primaryGuestId: data.household.guests[0]?.id,
+        email: data.household.email,
+        password: accountPassword,
+      });
+      setProvisioned(acctResult);
       setStep(5);
     } catch (err) {
       setError(err.message);
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function copyClaimUrl(claimCode) {
+    const base = `${window.location.origin}${window.location.pathname}`;
+    const url = `${base}?claim=${encodeURIComponent(claimCode)}`;
+    navigator.clipboard?.writeText(url);
+    setCopiedClaim(claimCode);
+    setTimeout(() => setCopiedClaim(''), 2500);
   }
 
   const invitedEventObjects = household
@@ -622,15 +650,20 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
               )}
 
               <div className="concierge-card" style={{ marginTop: 18 }}>
-                <p className="kicker">Contact &amp; Final Touches</p>
-                <h3 style={{ fontSize: '1.4rem', marginTop: 4, marginBottom: 14 }}>
-                  Stay in Touch &amp; Send a Blessing
+                <p className="kicker">Create Your Guest Account &amp; Send a Blessing</p>
+                <h3 style={{ fontSize: '1.4rem', marginTop: 4, marginBottom: 6 }}>
+                  Unlock Your Sedona Wedding App
                 </h3>
+                <p className="field-hint" style={{ marginBottom: 14 }}>
+                  Submitting your RSVP creates your personal account (and generates instant claim
+                  links for any family members or +1s in your party) to access your schedule,
+                  Tlaquepaque directions, Sedona guide &amp; wedding-day games.
+                </p>
 
                 <div className="form-grid-2">
                   <div className="field-group">
                     <label className="field-label" htmlFor="rsvp-email">
-                      Email for Updates &amp; Companion App Invite
+                      Email Address (Your App Login)
                     </label>
                     <input
                       id="rsvp-email"
@@ -641,6 +674,22 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
                       placeholder="you@example.com"
                     />
                   </div>
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="rsvp-account-password">
+                      Create App Password
+                    </label>
+                    <input
+                      id="rsvp-account-password"
+                      type="password"
+                      className="input"
+                      value={accountPassword}
+                      onChange={(e) => setAccountPassword(e.target.value)}
+                      placeholder="Set a password for your guest hub"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-grid-2" style={{ marginTop: 14 }}>
                   <div className="field-group">
                     <label className="field-label" htmlFor="rsvp-phone">
                       Mobile Number (optional, for weekend shuttle texts)
@@ -654,11 +703,9 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
                       placeholder="(555) 123-4567"
                     />
                   </div>
-                </div>
 
-                {anyAttending && (
-                  <>
-                    <div className="field-group" style={{ marginTop: 14 }}>
+                  {anyAttending && (
+                    <div className="field-group">
                       <label className="field-label" htmlFor="rsvp-song">
                         Song That Gets You on the Dance Floor
                       </label>
@@ -672,33 +719,35 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
                         placeholder="Artist — Song title"
                       />
                     </div>
+                  )}
+                </div>
 
-                    <label
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        marginTop: 14,
-                        padding: '12px 14px',
-                        background: 'var(--bg-sand)',
-                        borderRadius: 'var(--radius-sm)',
-                        cursor: 'pointer',
-                        fontSize: '0.9rem',
-                      }}
-                    >
-                      <input
-                        id="rsvp-shuttle-checkbox"
-                        type="checkbox"
-                        checked={household.needsShuttle}
-                        onChange={(e) =>
-                          setHousehold({ ...household, needsShuttle: e.target.checked })
-                        }
-                      />
-                      <span>
-                        Reserve spots for our household on the wedding shuttle to Tlaquepaque
-                      </span>
-                    </label>
-                  </>
+                {anyAttending && (
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      marginTop: 14,
+                      padding: '12px 14px',
+                      background: 'var(--bg-sand)',
+                      borderRadius: 'var(--radius-sm)',
+                      cursor: 'pointer',
+                      fontSize: '0.9rem',
+                    }}
+                  >
+                    <input
+                      id="rsvp-shuttle-checkbox"
+                      type="checkbox"
+                      checked={household.needsShuttle}
+                      onChange={(e) =>
+                        setHousehold({ ...household, needsShuttle: e.target.checked })
+                      }
+                    />
+                    <span>
+                      Reserve spots for our household on the wedding shuttle to Tlaquepaque
+                    </span>
+                  </label>
                 )}
 
                 <div className="field-group" style={{ marginTop: 14 }}>
@@ -730,13 +779,13 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
                   disabled={submitting}
                   onClick={handleSubmitRsvp}
                 >
-                  {submitting ? 'Sealing Your RSVP…' : 'Confirm & Seal RSVP'}
+                  {submitting ? 'Creating Account & Sealing RSVP…' : 'Confirm RSVP & Create Account'}
                 </button>
               </div>
             </div>
           )}
 
-          {/* STEP 5: STAMPED KEEPSAKE CONFIRMATION */}
+          {/* STEP 5: STAMPED KEEPSAKE + ACCOUNT CREATED + +1 CLAIM LINKS */}
           {step === 5 && household && (
             <div className="keepsake-card">
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
@@ -745,24 +794,67 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
               <p className="kicker">{copy.confirmedBanner}</p>
               <h2 style={{ fontSize: '2.2rem', marginTop: 8 }}>
                 {household.rsvpStatus === 'attending'
-                  ? `See You in Sedona, ${household.householdName}`
+                  ? `Welcome to Sedona, ${household.householdName}`
                   : `Thank You, ${household.householdName}`}
               </h2>
               <p style={{ color: 'var(--ink-soft)', maxWidth: 520, margin: '10px auto 0' }}>
                 {household.rsvpStatus === 'attending'
-                  ? 'Your RSVP is stamped and saved. We are honored to celebrate our marriage with you beneath the red rocks.'
+                  ? 'Your RSVP is stamped and your Wedding Hub account is active — open your hub now for your schedule, Tlaquepaque directions, Sedona guide & games!'
                   : 'We received your response and will be thinking of you with love during our celebration.'}
               </p>
 
               {household.rsvpStatus === 'attending' && household.companionPassCode && (
                 <div className="pass-box">
-                  <p className="kicker">Sedona Companion App Pass</p>
+                  <p className="kicker">Your Wedding Hub Pass</p>
                   <div id="companion-pass-code" className="pass-code">
                     {household.companionPassCode}
                   </div>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--ink-soft)' }}>
-                    {copy.companionNote}
+                  {onAccountCreated && provisioned?.primaryAccount && (
+                    <button
+                      id="enter-wedding-hub-btn"
+                      type="button"
+                      className="btn btn-primary"
+                      style={{ marginTop: 10, width: '100%' }}
+                      onClick={() => onAccountCreated(provisioned.primaryAccount, household)}
+                    >
+                      Open My Sedona Wedding Hub →
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Automatically generated linked accounts for +1 & other household guests */}
+              {provisioned?.householdAccounts?.filter((a) => !a.isPrimary).length > 0 && (
+                <div className="claim-links-panel">
+                  <p className="kicker">Linked Guest &amp; +1 Accounts Created</p>
+                  <p className="field-hint" style={{ margin: '6px 0 12px' }}>
+                    Share these personal links so your partner, family, or +1 can join the app with
+                    your hotel &amp; weekend schedule already synced:
                   </p>
+                  <div className="leaderboard-list">
+                    {provisioned.householdAccounts
+                      .filter((a) => !a.isPrimary)
+                      .map((acct) => (
+                        <div key={acct.key} className="leaderboard-row">
+                          <div style={{ textAlign: 'left' }}>
+                            <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
+                              {acct.fullName}
+                              {acct.isPlusOne ? ' (+1)' : ''}
+                            </div>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                              Claim code: <code>{acct.claimCode}</code>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => copyClaimUrl(acct.claimCode)}
+                          >
+                            {copiedClaim === acct.claimCode ? 'Link Copied ✓' : 'Copy Claim Link'}
+                          </button>
+                        </div>
+                      ))}
+                  </div>
                 </div>
               )}
 

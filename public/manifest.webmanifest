@@ -1,0 +1,17 @@
+{
+  "name": "Tommy & Maxine — Sedona Wedding",
+  "short_name": "T & M Sedona",
+  "description": "RSVP, travel concierge, Tlaquepaque weekend guide, and wedding-day games for Tommy Tran & Maxine Yang in Sedona, Arizona.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#a83226",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

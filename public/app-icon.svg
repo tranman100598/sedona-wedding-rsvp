@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#A83226" />
+  <rect x="34" y="34" width="444" height="444" rx="84" fill="none" stroke="#F8F3EC" stroke-width="10" opacity="0.88" />
+  <text x="256" y="328" text-anchor="middle" fill="#F8F3EC" font-size="250" font-family="Georgia, serif">囍</text>
+</svg>
