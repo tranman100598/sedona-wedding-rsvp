@@ -2,9 +2,9 @@ import React from 'react';
 import {
   buildRsvpReminderEvent,
   buildWeddingDayEvent,
-  smartAddToCalendar,
   getGoogleCalendarUrl,
-  downloadCalendarIcs,
+  getOutlookCalendarUrl,
+  getAppleCalendarUrl,
 } from '../lib/calendar.js';
 
 function CalendarIcon() {
@@ -31,7 +31,9 @@ function CalendarIcon() {
 }
 
 /**
- * Compact 1-click calendar strip for adding the RSVP Deadline and/or Wedding Day.
+ * Zero-download 1-click Calendar buttons for Browser, iPhone & Android:
+ * Primary 1-tap opens prefilled Google Calendar directly (never downloads a file!),
+ * with 1-tap Apple Calendar (inline native sheet on iOS Safari) & Outlook Compose links right underneath.
  */
 export function CalendarQuickAdd({
   wedding,
@@ -45,39 +47,21 @@ export function CalendarQuickAdd({
   const rsvpEvt = buildRsvpReminderEvent(wedding);
   const weddingEvt = buildWeddingDayEvent(wedding, events, household);
 
-  function handleSmartClick(evt, label) {
-    const used = smartAddToCalendar(evt, 'auto');
-    onNotify?.(
-      used === 'ics'
-        ? `Opening ${label} in Calendar (.ics)`
-        : `Opening ${label} in Google Calendar`
-    );
-  }
-
   return (
     <div className={`cal-strip ${compact ? 'compact' : ''}`}>
       {showWeddingDay && (
         <div className="cal-action-group">
-          <button
-            type="button"
+          <a
+            href={getGoogleCalendarUrl(weddingEvt)}
+            target="_blank"
+            rel="noopener noreferrer"
             className="cal-main-btn"
-            onClick={() => handleSmartClick(weddingEvt, 'Wedding Day')}
+            onClick={() => onNotify?.('Opening prefilled Wedding Day in Calendar')}
           >
             <CalendarIcon />
-            <span>Add Wedding Day to Calendar</span>
-          </button>
+            <span>Add Wedding Day to Calendar ↗</span>
+          </a>
           <div className="cal-sub-links">
-            <button
-              type="button"
-              className="cal-alt-link"
-              onClick={() => {
-                downloadCalendarIcs(weddingEvt);
-                onNotify?.('Downloaded Wedding Day (.ics)');
-              }}
-            >
-              Apple / Outlook
-            </button>
-            <span>·</span>
             <a
               href={getGoogleCalendarUrl(weddingEvt)}
               target="_blank"
@@ -86,32 +70,40 @@ export function CalendarQuickAdd({
             >
               Google
             </a>
+            <span>·</span>
+            <a
+              href={getAppleCalendarUrl(weddingEvt)}
+              className="cal-alt-link"
+              onClick={() => onNotify?.('Opening Wedding Day in Apple Calendar')}
+            >
+              Apple Calendar
+            </a>
+            <span>·</span>
+            <a
+              href={getOutlookCalendarUrl(weddingEvt)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cal-alt-link"
+            >
+              Outlook
+            </a>
           </div>
         </div>
       )}
 
       {showRsvpReminder && (
         <div className="cal-action-group">
-          <button
-            type="button"
+          <a
+            href={getGoogleCalendarUrl(rsvpEvt)}
+            target="_blank"
+            rel="noopener noreferrer"
             className="cal-main-btn secondary"
-            onClick={() => handleSmartClick(rsvpEvt, 'RSVP Reminder')}
+            onClick={() => onNotify?.('Opening prefilled RSVP Reminder in Calendar')}
           >
             <CalendarIcon />
-            <span>Set RSVP Reminder ({wedding.rsvpDeadline})</span>
-          </button>
+            <span>Set RSVP Reminder ({wedding.rsvpDeadline}) ↗</span>
+          </a>
           <div className="cal-sub-links">
-            <button
-              type="button"
-              className="cal-alt-link"
-              onClick={() => {
-                downloadCalendarIcs(rsvpEvt);
-                onNotify?.('Downloaded RSVP Reminder (.ics)');
-              }}
-            >
-              Apple / Outlook
-            </button>
-            <span>·</span>
             <a
               href={getGoogleCalendarUrl(rsvpEvt)}
               target="_blank"
@@ -119,6 +111,23 @@ export function CalendarQuickAdd({
               className="cal-alt-link"
             >
               Google
+            </a>
+            <span>·</span>
+            <a
+              href={getAppleCalendarUrl(rsvpEvt)}
+              className="cal-alt-link"
+              onClick={() => onNotify?.('Opening RSVP Reminder in Apple Calendar')}
+            >
+              Apple Calendar
+            </a>
+            <span>·</span>
+            <a
+              href={getOutlookCalendarUrl(rsvpEvt)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cal-alt-link"
+            >
+              Outlook
             </a>
           </div>
         </div>

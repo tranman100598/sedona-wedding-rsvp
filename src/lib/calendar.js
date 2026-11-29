@@ -1,69 +1,69 @@
 /**
- * 1-click calendar helpers (Google Calendar deep-link + Apple/Outlook .ics with VALARM reminder)
- * for both the RSVP Deadline Reminder and Tommy & Maxine's Wedding Day at Tlaquepaque.
+ * Zero-download 1-click Calendar deep-link builders for browser, iPhone & Android:
+ * - Google Calendar (works directly in-browser & opens Google Calendar app on iOS/Android)
+ * - Outlook Web / App compose deep-link (direct prefilled event composer, zero download)
+ * - Apple Calendar (opens hosted HTTPS .ics inline without download attribute so iOS Safari launches native Calendar sheet)
  */
 
-function parseHumanDateToYmd(label, fallbackYmd) {
-  if (!label) return fallbackYmd;
+function parseHumanDateToParts(label, fallback = { y: 2026, m: 10, d: 17 }) {
+  if (!label) return fallback;
   const parsed = new Date(label);
-  if (Number.isNaN(parsed.getTime())) return fallbackYmd;
-  const y = parsed.getFullYear();
-  const m = String(parsed.getMonth() + 1).padStart(2, '0');
-  const d = String(parsed.getDate()).padStart(2, '0');
-  return `${y}${m}${d}`;
+  if (Number.isNaN(parsed.getTime())) return fallback;
+  return {
+    y: parsed.getFullYear(),
+    m: parsed.getMonth() + 1,
+    d: parsed.getDate(),
+  };
 }
 
-function escapeIcs(text) {
-  return String(text || '')
-    .replace(/\\/g, '\\\\')
-    .replace(/\n/g, '\\n')
-    .replace(/,/g, '\\,')
-    .replace(/;/g, '\\;');
+function pad(n) {
+  return String(n).padStart(2, '0');
 }
 
-function triggerIcsDownload(filename, lines) {
-  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+/**
+ * Arizona (America/Phoenix) is UTC-7 year-round (no Daylight Saving Time).
+ * Converts AZ local date+time to clean UTC ISO (for Outlook) & compact local (for Google).
+ */
+function azToUtcIso({ y, m, d }, hour24, minute = 0) {
+  const utcMs = Date.UTC(y, m - 1, d, hour24 + 7, minute, 0);
+  const dt = new Date(utcMs);
+  return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}:${pad(dt.getUTCMinutes())}:00Z`;
 }
 
-export function isAppleDevice() {
-  if (typeof navigator === 'undefined') return false;
-  return /iPad|iPhone|iPod|Macintosh/i.test(navigator.userAgent);
+function azCompact({ y, m, d }, hour24, minute = 0) {
+  return `${y}${pad(m)}${pad(d)}T${pad(hour24)}${pad(minute)}00`;
 }
 
 export function buildRsvpReminderEvent(wedding) {
-  const ymd = parseHumanDateToYmd(wedding.rsvpDeadline, '20260815');
+  const parts = parseHumanDateToParts(wedding.rsvpDeadline, { y: 2026, m: 8, d: 15 });
   const appUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
       : 'https://tranman100598.github.io/sedona-wedding-rsvp/';
 
   return {
-    filename: 'rsvp-reminder-tommy-maxine.ics',
+    hostedIcsPath: './calendar/rsvp-reminder.ics',
     title: `RSVP Deadline — ${wedding.partnerOne} & ${wedding.partnerTwo} Sedona Wedding`,
-    startLocal: `${ymd}T100000`,
-    endLocal: `${ymd}T103000`,
+    startLocal: azCompact(parts, 10, 0),
+    endLocal: azCompact(parts, 10, 30),
+    startUtcIso: azToUtcIso(parts, 10, 0),
+    endUtcIso: azToUtcIso(parts, 10, 30),
     tz: 'America/Phoenix',
     location: appUrl,
     description: [
       `Kindly RSVP for ${wedding.partnerOne} & ${wedding.partnerTwo}'s wedding celebration in Sedona, Arizona!`,
       `Wedding Day: ${wedding.weddingDateLabel} at ${wedding.venueName}.`,
-      `RSVP & unlock your Sedona Wedding Hub: ${appUrl}`,
+      `Tap to RSVP & unlock your Sedona Hub: ${appUrl}`,
     ].join('\n'),
   };
 }
 
 export function buildWeddingDayEvent(wedding, events = [], household = null) {
-  const ymd = parseHumanDateToYmd(wedding.weddingDateLabel, '20261017');
+  const parts = parseHumanDateToParts(wedding.weddingDateLabel, { y: 2026, m: 10, d: 17 });
   const includesChapel = events.some((e) => e.id === 'chapel');
-  const startLocal = includesChapel ? `${ymd}T153000` : `${ymd}T161500`;
+  const startHour = includesChapel ? 15 : 16;
+  const startMin = includesChapel ? 30 : 15;
+
   const arrivalNote = includesChapel
     ? 'Arrival: 3:30 PM at Tlaquepaque Chapel (Family & Bridal Party)'
     : 'Arrival: 4:15 PM at Patio de las Campanas (Cocktail Hour)';
@@ -84,23 +84,26 @@ export function buildWeddingDayEvent(wedding, events = [], household = null) {
     descParts.push(`Your Sedona Hub Pass: ${household.companionPassCode}`);
   }
   if (scheduleLines.length > 0) {
-    descParts.push('', 'Your Wedding Day Schedule:', ...scheduleLines);
+    descParts.push('', 'Your Wedding Day Schedule (AZ Time):', ...scheduleLines);
   }
   descParts.push('', `Wedding App & Directions: ${appUrl}`);
 
   return {
-    filename: includesChapel
-      ? 'tommy-maxine-sedona-wedding-chapel.ics'
-      : 'tommy-maxine-sedona-wedding-day.ics',
+    hostedIcsPath: includesChapel
+      ? './calendar/wedding-day-chapel.ics'
+      : './calendar/wedding-day.ics',
     title: `${wedding.partnerOne} & ${wedding.partnerTwo} — Sedona Wedding`,
-    startLocal,
-    endLocal: `${ymd}T223000`,
+    startLocal: azCompact(parts, startHour, startMin),
+    endLocal: azCompact(parts, 22, 30),
+    startUtcIso: azToUtcIso(parts, startHour, startMin),
+    endUtcIso: azToUtcIso(parts, 22, 30),
     tz: 'America/Phoenix',
     location: `${wedding.venueName}, ${wedding.venueAddress}`,
     description: descParts.join('\n'),
   };
 }
 
+/** Opens Google Calendar prefilled event form directly in browser or iOS/Android app — zero download */
 export function getGoogleCalendarUrl(evt) {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
@@ -113,41 +116,21 @@ export function getGoogleCalendarUrl(evt) {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export function downloadCalendarIcs(evt) {
-  const uid = `${evt.filename}-${Date.now()}@sedona-wedding`;
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Tommy & Maxine Sedona Wedding//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-    'BEGIN:VEVENT',
-    `UID:${uid}`,
-    `DTSTART;TZID=${evt.tz || 'America/Phoenix'}:${evt.startLocal}`,
-    `DTEND;TZID=${evt.tz || 'America/Phoenix'}:${evt.endLocal}`,
-    `SUMMARY:${escapeIcs(evt.title)}`,
-    `LOCATION:${escapeIcs(evt.location)}`,
-    `DESCRIPTION:${escapeIcs(evt.description)}`,
-    'BEGIN:VALARM',
-    'TRIGGER:-P1D',
-    'ACTION:DISPLAY',
-    `DESCRIPTION:${escapeIcs(evt.title)}`,
-    'END:VALARM',
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ];
-  triggerIcsDownload(evt.filename, lines);
+/** Opens Outlook Calendar prefilled compose form directly in browser or app — zero download */
+export function getOutlookCalendarUrl(evt) {
+  const params = new URLSearchParams({
+    path: '/calendar/action/compose',
+    rru: 'addevent',
+    subject: evt.title,
+    startdt: evt.startUtcIso,
+    enddt: evt.endUtcIso,
+    location: evt.location,
+    body: evt.description,
+  });
+  return `https://outlook.live.com/calendar/deeplink/compose?${params.toString()}`;
 }
 
-/**
- * 1-click smart add: opens native Apple Calendar (.ics) on iPhone/iPad/Mac,
- * or prefilled Google Calendar on Android/Windows/Linux.
- */
-export function smartAddToCalendar(evt, provider = 'auto') {
-  if (provider === 'ics' || (provider === 'auto' && isAppleDevice())) {
-    downloadCalendarIcs(evt);
-    return 'ics';
-  }
-  window.open(getGoogleCalendarUrl(evt), '_blank', 'noopener,noreferrer');
-  return 'google';
+/** Direct hosted URL to .ics (no download attribute) so iOS Safari opens Apple Calendar sheet inline */
+export function getAppleCalendarUrl(evt) {
+  return evt.hostedIcsPath;
 }

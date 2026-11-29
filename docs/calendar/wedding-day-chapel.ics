@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tommy & Maxine Sedona Wedding//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:tommy-maxine-sedona-wedding-chapel-330@sedona-wedding
+DTSTART:20261017T223000Z
+DTEND:20261018T053000Z
+SUMMARY:Tommy Tran & Maxine Yang — Sedona Wedding (Family & Bridal Party)
+LOCATION:Tlaquepaque Arts & Shopping Village\, 336 State Route 179\, Sedona\, AZ 86336
+DESCRIPTION:Official Wedding Celebration at Tlaquepaque Arts & Shopping Village!\nArrival: 3:30 PM at Tlaquepaque Chapel (Family & Bridal Party)\n\nSchedule (AZ Time):\n• 3:30 PM — Chapel Gathering (Tlaquepaque Chapel)\n• 4:15 PM — Cocktail Hour (Patio de las Campanas)\n• 5:15 PM — Courtyard Ceremony (Patio del Norte)\n• 6:00 PM — Dinner Service & Speeches (Patio del Norte)\n• 8:00 PM — Dancing Under the Lanterns (Patio del Norte)\n• 10:00 PM — Sparkler Farewell Send-Off (Main Archway)\n\nWedding App: https://tranman100598.github.io/sedona-wedding-rsvp/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Tommy Tran & Maxine Yang's Sedona Wedding — Chapel Arrival 3:30 PM
+END:VALARM
+END:VEVENT
+END:VCALENDAR
