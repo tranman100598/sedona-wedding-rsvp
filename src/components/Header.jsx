@@ -39,33 +39,24 @@ export function Header({
             >
               My Hub
             </button>
-          ) : null}
-          <button
-            id="nav-invitation"
-            type="button"
-            className={`nav-link ${view === 'guest' ? 'active' : ''}`}
-            onClick={() => onJumpTo('invitation')}
-          >
-            {copy.navInvitation}
-          </button>
-          <button
-            id="nav-weekend"
-            type="button"
-            className="nav-link"
-            onClick={() => onJumpTo('weekend')}
-          >
-            {copy.navWeekend}
-          </button>
-          {!session && (
+          ) : (
             <button
               id="nav-rsvp"
               type="button"
-              className="nav-link"
+              className={`nav-link ${view === 'guest' ? 'active' : ''}`}
               onClick={() => onJumpTo('rsvp')}
             >
               {copy.navRsvp}
             </button>
           )}
+          <button
+            id="nav-basics"
+            type="button"
+            className="nav-link"
+            onClick={() => onJumpTo('planning-basics')}
+          >
+            Quick Info
+          </button>
           <button
             id="nav-host-studio"
             type="button"

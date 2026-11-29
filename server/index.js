@@ -190,6 +190,9 @@ app.post('/api/rsvp/submit', (req, res) => {
     flightBooked = false,
     flightDetails = '',
     rentalCarStatus = 'need',
+    liquorPreferences = [],
+    signatureCocktailVote = '',
+    barNotes = '',
     lodging = '',
     needsShuttle = false,
     songRequest = '',
@@ -256,6 +259,7 @@ app.post('/api/rsvp/submit', (req, res) => {
      SET email = ?, phone = ?, arrival_date = ?, departure_date = ?,
          travel_origin_type = ?, departure_airport = ?, arrival_airport = ?,
          flight_booked = ?, flight_details = ?, rental_car_status = ?,
+         liquor_preferences = ?, signature_cocktail_vote = ?, bar_notes = ?,
          lodging = ?, needs_shuttle = ?, song_request = ?, blessing_note = ?,
          rsvp_status = ?, companion_pass_code = ?, updated_at = ?
      WHERE id = ?`
@@ -270,6 +274,9 @@ app.post('/api/rsvp/submit', (req, res) => {
     flightBooked ? 1 : 0,
     String(flightDetails).trim(),
     String(rentalCarStatus || 'need').trim(),
+    JSON.stringify(Array.isArray(liquorPreferences) ? liquorPreferences : []),
+    String(signatureCocktailVote).trim(),
+    String(barNotes).trim(),
     String(lodging).trim(),
     needsShuttle ? 1 : 0,
     String(songRequest).trim(),

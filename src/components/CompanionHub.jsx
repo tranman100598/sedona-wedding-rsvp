@@ -6,7 +6,7 @@ import {
 } from './Illustrations.jsx';
 import { TravelConcierge } from './TravelConcierge.jsx';
 import { PlayArcade } from './PlayArcade.jsx';
-import { RsvpFlow } from './RsvpFlow.jsx';
+import { PreferencesSurvey, SIGNATURE_COCKTAILS } from './PreferencesSurvey.jsx';
 import {
   VENUE_INFO,
   formatNiceDate,
@@ -27,10 +27,9 @@ export function CompanionHub({
   events,
   entrees,
   lang,
-  copy,
   onSignOut,
 }) {
-  const [activeTab, setActiveTab] = useState('home'); // home | trip | explore | play | rsvp
+  const [activeTab, setActiveTab] = useState('home'); // home | surveys | trip | explore | play
   const [exploreFilter, setExploreFilter] = useState('all');
   const [copiedCode, setCopiedCode] = useState('');
   const [tripDraft, setTripDraft] = useState(household);
@@ -40,11 +39,20 @@ export function CompanionHub({
   const me = household.guests.find((g) => g.id === session.guestId) || household.guests[0];
   const myInvitedEvents = events.filter((ev) => household.invitedEvents.includes(ev.id));
   const myEntree = entrees.find((m) => m.id === me?.entreeId);
+  const myCocktail = SIGNATURE_COCKTAILS.find((c) => c.id === household.signatureCocktailVote);
   const householdAccounts = getHouseholdAccounts(household);
 
   const attendingCount = household.guests.filter((g) =>
     Object.values(g.eventResponses || {}).includes('attending')
   ).length;
+
+  // Post-RSVP completion checklist
+  const foodDone = household.guests.some((g) => Boolean(g.entreeId));
+  const barDone =
+    (household.liquorPreferences && household.liquorPreferences.length > 0) ||
+    Boolean(household.signatureCocktailVote);
+  const travelDone = Boolean(household.lodging || household.arrivalDate);
+  const completedTasks = [foodDone, barDone, travelDone].filter(Boolean).length;
 
   const filteredSpots = EXPLORE_SPOTS.filter((s) =>
     exploreFilter === 'all' ? true : s.category === exploreFilter
@@ -72,11 +80,11 @@ export function CompanionHub({
   }
 
   const tabs = [
-    { id: 'home', label: 'Schedule' },
+    { id: 'home', label: 'Home' },
+    { id: 'surveys', label: 'Food & Bar' },
     { id: 'trip', label: 'My Trip' },
     { id: 'explore', label: 'Explore' },
     { id: 'play', label: 'Play' },
-    { id: 'rsvp', label: 'My RSVP' },
   ];
 
   return (
@@ -118,37 +126,92 @@ export function CompanionHub({
           </button>
         </div>
 
-        {/* TAB 1: HOME — PERSONAL SCHEDULE, MENU & HOUSEHOLD +1 ACCOUNTS */}
+        {/* TAB 1: HOME — CHECKLIST, SCHEDULE, FOOD/BAR SUMMARY & +1 ACCOUNTS */}
         {activeTab === 'home' && (
           <div className="hub-stack">
             <div className="stationery-card" style={{ padding: '26px 22px', textAlign: 'left' }}>
               <div className="hub-hero-grid">
                 <div>
-                  <p className="kicker">Welcome to Sedona · {wedding.weddingDateLabel}</p>
+                  <p className="kicker">RSVP Confirmed · {wedding.weddingDateLabel}</p>
                   <h1 style={{ fontSize: 'clamp(1.9rem, 4vw, 2.7rem)', marginTop: 6 }}>
-                    Hello, {session.fullName.split(' ')[0]}
+                    Welcome, {session.fullName.split(' ')[0]}
                   </h1>
                   <p style={{ color: 'var(--ink-soft)', marginTop: 8, fontSize: '0.94rem' }}>
-                    Everything you need for <strong>{wedding.partnerOne} &amp; {wedding.partnerTwo}</strong>’s
-                    celebration at <strong>{wedding.venueName}</strong> is right here.
+                    You’re all set for <strong>{wedding.partnerOne} &amp; {wedding.partnerTwo}</strong>’s
+                    celebration at <strong>{wedding.venueName}</strong>. Complete your weekend
+                    surveys below whenever you’re ready!
                   </p>
                   <div className="hub-quick-pills">
                     <span className="prefill-pill">
                       Pass: {household.companionPassCode || 'Confirmed'}
                     </span>
                     <span className="prefill-pill">
-                      Hotel: {household.lodging || 'Pick in My Trip'}
+                      Surveys: {completedTasks}/3 Complete
                     </span>
-                    {household.arrivalDate && (
-                      <span className="prefill-pill">
-                        {formatNiceDate(household.arrivalDate)} – {formatNiceDate(household.departureDate)}
-                      </span>
+                    {household.lodging && (
+                      <span className="prefill-pill">Hotel: {household.lodging}</span>
                     )}
                   </div>
                 </div>
                 <div className="hub-hero-art">
                   <SedonaRedRocksArt className="hero-art-svg" />
                 </div>
+              </div>
+            </div>
+
+            {/* Post-RSVP Action Checklist */}
+            <div className="concierge-card">
+              <div className="concierge-card-head">
+                <div>
+                  <p className="kicker">Unlocked After RSVP</p>
+                  <h3>Your Wedding Weekend Checklist</h3>
+                </div>
+                <span className="prefill-pill">{completedTasks} of 3 done</span>
+              </div>
+
+              <div className="checklist-grid">
+                <button
+                  type="button"
+                  className={`checklist-item ${foodDone ? 'done' : ''}`}
+                  onClick={() => setActiveTab('surveys')}
+                >
+                  <span className="checklist-status">{foodDone ? '✓ Done' : 'To Do'}</span>
+                  <strong>Food &amp; Allergy Survey</strong>
+                  <span>
+                    {myEntree ? myEntree.name : 'Pick your Saturday banquet entrée & allergies'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`checklist-item ${barDone ? 'done' : ''}`}
+                  onClick={() => setActiveTab('surveys')}
+                >
+                  <span className="checklist-status">{barDone ? '✓ Done' : 'To Do'}</span>
+                  <strong>Liquor &amp; Open Bar Survey</strong>
+                  <span>
+                    {barDone
+                      ? `${household.liquorPreferences?.slice(0, 2).join(', ') || myCocktail?.name || 'Saved'}`
+                      : 'Tell us your favorite spirits, wine, or mocktails'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`checklist-item ${travelDone ? 'done' : ''}`}
+                  onClick={() => {
+                    setTripDraft(household);
+                    setActiveTab('trip');
+                  }}
+                >
+                  <span className="checklist-status">{travelDone ? '✓ Done' : 'To Do'}</span>
+                  <strong>Flights, Car &amp; Hotel Near Tlaquepaque</strong>
+                  <span>
+                    {household.lodging
+                      ? `${household.lodging} (${formatNiceDate(household.arrivalDate) || 'Dates saved'})`
+                      : 'One-click prefilled flight, rental car & hotel links'}
+                  </span>
+                </button>
               </div>
             </div>
 
@@ -162,9 +225,12 @@ export function CompanionHub({
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  onClick={() => setActiveTab('trip')}
+                  onClick={() => {
+                    setTripDraft(household);
+                    setActiveTab('trip');
+                  }}
                 >
-                  Directions &amp; Hotel →
+                  Venue Directions &amp; Hotel →
                 </button>
               </div>
 
@@ -194,28 +260,13 @@ export function CompanionHub({
               </div>
             </div>
 
-            {/* Food, Drinks & Your Selected Entree */}
+            {/* Food/Bar Preview + Linked Household & +1 Accounts */}
             <div className="form-grid-2">
               <div className="concierge-card">
-                <p className="kicker">Food &amp; Drinks</p>
+                <p className="kicker">Food &amp; Open Bar Highlights</p>
                 <h3 style={{ fontSize: '1.45rem', marginTop: 3, marginBottom: 12 }}>
-                  Your Banquet Selection &amp; Weekend Menu
+                  What You’ll Eat &amp; Sip
                 </h3>
-                <div className="booked-flight-box" style={{ marginTop: 0, marginBottom: 14 }}>
-                  <div style={{ fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--sage-deep)', fontWeight: 600 }}>
-                    Confirmed for {me?.fullName}
-                  </div>
-                  <div style={{ fontWeight: 600, fontSize: '0.96rem', marginTop: 3 }}>
-                    {myEntree ? myEntree.name : 'Not selected yet — update in My RSVP'}
-                  </div>
-                  {me?.dietaryTags?.length > 0 && (
-                    <div style={{ fontSize: '0.8rem', color: 'var(--sage-deep)', marginTop: 4 }}>
-                      Dietary care: {me.dietaryTags.join(', ')}
-                      {me.allergyNotes ? ` (${me.allergyNotes})` : ''}
-                    </div>
-                  )}
-                </div>
-
                 {WEEKEND_FOOD_HIGHLIGHTS.map((block) => (
                   <div key={block.event} style={{ marginBottom: 12 }}>
                     <div style={{ fontWeight: 600, fontSize: '0.86rem', color: 'var(--terracotta-deep)' }}>
@@ -228,17 +279,24 @@ export function CompanionHub({
                     </ul>
                   </div>
                 ))}
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  style={{ marginTop: 6 }}
+                  onClick={() => setActiveTab('surveys')}
+                >
+                  Open Food &amp; Liquor Surveys →
+                </button>
               </div>
 
-              {/* Linked Household & +1 Guest Accounts */}
               <div className="concierge-card">
                 <p className="kicker">Linked Party Accounts</p>
                 <h3 style={{ fontSize: '1.45rem', marginTop: 3 }}>
                   Your Household &amp; +1 Access
                 </h3>
                 <p className="field-hint" style={{ margin: '6px 0 14px' }}>
-                  Every guest or +1 from your RSVP automatically gets their own linked account so
-                  they can join the app, play Trivia &amp; Bingo, and see your shared hotel &amp; schedule.
+                  Share a claim link with your partner, family member, or +1 so they get their own
+                  app login linked to your shared Sedona trip.
                 </p>
 
                 <div className="leaderboard-list">
@@ -252,8 +310,8 @@ export function CompanionHub({
                         </div>
                         <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
                           {acct.status === 'active'
-                            ? `Account Active · ${acct.email || acct.inviteCode}`
-                            : `Ready to claim · Code ${acct.claimCode}`}
+                            ? `Active · ${acct.email || acct.inviteCode}`
+                            : `Ready to claim · ${acct.claimCode}`}
                         </div>
                       </div>
                       {acct.status === 'active' ? (
@@ -264,7 +322,7 @@ export function CompanionHub({
                           className="btn btn-secondary btn-sm"
                           onClick={() => copyClaimLink(acct.claimCode)}
                         >
-                          {copiedCode === acct.claimCode ? 'Link Copied ✓' : 'Share Invite Link'}
+                          {copiedCode === acct.claimCode ? 'Link Copied ✓' : 'Share Link'}
                         </button>
                       )}
                     </div>
@@ -275,7 +333,21 @@ export function CompanionHub({
           </div>
         )}
 
-        {/* TAB 2: MY TRIP — VENUE DIRECTIONS, HOTEL, PREFILLED FLIGHTS & CARS */}
+        {/* TAB 2: POST-RSVP SURVEYS (FOOD, LIQUOR/BAR, MUSIC, ATTENDANCE) */}
+        {activeTab === 'surveys' && (
+          <PreferencesSurvey
+            household={household}
+            onHouseholdUpdated={(updated) => {
+              onHouseholdUpdated(updated);
+              setTripDraft(updated);
+            }}
+            entrees={entrees}
+            events={events}
+            wedding={wedding}
+          />
+        )}
+
+        {/* TAB 3: MY TRIP — VENUE DIRECTIONS, HOTEL, PREFILLED FLIGHTS & CARS */}
         {activeTab === 'trip' && (
           <div className="hub-stack">
             <div className="concierge-card">
@@ -326,13 +398,13 @@ export function CompanionHub({
                 disabled={savingTrip}
                 onClick={handleSaveTripChanges}
               >
-                {savingTrip ? 'Saving Trip Updates…' : 'Save Updated Travel & Hotel Details'}
+                {savingTrip ? 'Saving Trip Updates…' : 'Save Travel & Hotel Details'}
               </button>
             </div>
           </div>
         )}
 
-        {/* TAB 3: EXPLORE SEDONA */}
+        {/* TAB 4: EXPLORE SEDONA */}
         {activeTab === 'explore' && (
           <div className="hub-stack">
             <div className="hub-intro-card">
@@ -396,7 +468,15 @@ export function CompanionHub({
               </h3>
               <div className="form-grid-2">
                 {DESERT_TIPS.map((t) => (
-                  <div key={t.label} style={{ padding: '10px 12px', background: 'var(--bg-card)', borderRadius: 8, border: '1px solid var(--line)' }}>
+                  <div
+                    key={t.label}
+                    style={{
+                      padding: '10px 12px',
+                      background: 'var(--bg-card)',
+                      borderRadius: 8,
+                      border: '1px solid var(--line)',
+                    }}
+                  >
                     <div style={{ fontWeight: 600, fontSize: '0.86rem', color: 'var(--terracotta-deep)' }}>
                       {t.label}
                     </div>
@@ -410,23 +490,8 @@ export function CompanionHub({
           </div>
         )}
 
-        {/* TAB 4: PLAY — INTERACTIVE WEDDING GAMES */}
+        {/* TAB 5: PLAY — INTERACTIVE WEDDING GAMES */}
         {activeTab === 'play' && <PlayArcade session={session} />}
-
-        {/* TAB 5: EDIT MY RSVP */}
-        {activeTab === 'rsvp' && (
-          <RsvpFlow
-            wedding={wedding}
-            events={events}
-            entrees={entrees}
-            copy={copy}
-            initialCode={household.inviteCode}
-            onAccountCreated={(acct, updatedHousehold) => {
-              onHouseholdUpdated(updatedHousehold);
-              setActiveTab('home');
-            }}
-          />
-        )}
       </div>
 
       {/* Native-feeling Sticky Mobile Bottom Tab Bar */}

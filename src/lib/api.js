@@ -4,7 +4,7 @@
  * to a full localStorage-backed store when hosted statically (e.g. GitHub Pages).
  */
 
-const STORAGE_KEY = 'sedona_rsvp_static_store_v3';
+const STORAGE_KEY = 'sedona_rsvp_static_store_v4';
 let mode = 'unknown'; // 'unknown' | 'server' | 'static'
 
 function createInitialStaticState() {
@@ -263,7 +263,11 @@ function createInitialStaticState() {
         companionPassCode: 'SED-4821',
         arrivalDate: '2026-10-16',
         departureDate: '2026-10-19',
+        travelOriginType: 'in-state',
         lodging: "L'Auberge de Sedona",
+        liquorPreferences: ['Tequila / Mezcal', 'White / Rosé Wine'],
+        signatureCocktailVote: 'lychee-prickly-spritz',
+        barNotes: 'Casamigos Blanco or crisp Pinot Grigio!',
         needsShuttle: true,
         songRequest: 'September — Earth, Wind & Fire',
         blessingNote:
@@ -304,7 +308,15 @@ function createInitialStaticState() {
         companionPassCode: 'SED-7319',
         arrivalDate: '2026-10-15',
         departureDate: '2026-10-18',
-        lodging: 'Enchantment Resort',
+        travelOriginType: 'out-of-state',
+        departureAirport: 'SFO',
+        arrivalAirport: 'PHX',
+        flightBooked: true,
+        flightDetails: 'Southwest WN 1420 landing at PHX at 1:30 PM',
+        lodging: 'Los Abrigados Resort & Spa',
+        liquorPreferences: ['Cognac / Hennessy', 'Whiskey / Bourbon', 'Mocktails & Boba Tea Only'],
+        signatureCocktailVote: 'oolong-old-fashioned',
+        barNotes: 'Hennessy for table toasts + extra boba tea!',
         needsShuttle: true,
         songRequest: 'Beyond — Leon Bridges',
         blessingNote: 'Cannot wait for the morning tea ceremony and boba in the desert!',

@@ -76,6 +76,9 @@ export function initDb() {
       flight_booked INTEGER NOT NULL DEFAULT 0,
       flight_details TEXT DEFAULT '',
       rental_car_status TEXT DEFAULT 'need',
+      liquor_preferences TEXT DEFAULT '[]',
+      signature_cocktail_vote TEXT DEFAULT '',
+      bar_notes TEXT DEFAULT '',
       lodging TEXT DEFAULT '',
       needs_shuttle INTEGER NOT NULL DEFAULT 0,
       song_request TEXT DEFAULT '',
@@ -115,6 +118,9 @@ export function initDb() {
     ['flight_booked', 'INTEGER NOT NULL DEFAULT 0'],
     ['flight_details', "TEXT DEFAULT ''"],
     ['rental_car_status', "TEXT DEFAULT 'need'"],
+    ['liquor_preferences', "TEXT DEFAULT '[]'"],
+    ['signature_cocktail_vote', "TEXT DEFAULT ''"],
+    ['bar_notes', "TEXT DEFAULT ''"],
   ];
   for (const [colName, colDef] of extraCols) {
     if (!cols.has(colName)) {
@@ -458,6 +464,9 @@ export function hydrateHousehold(householdRow) {
     flightBooked: Boolean(householdRow.flight_booked),
     flightDetails: householdRow.flight_details || '',
     rentalCarStatus: householdRow.rental_car_status || 'need',
+    liquorPreferences: JSON.parse(householdRow.liquor_preferences || '[]'),
+    signatureCocktailVote: householdRow.signature_cocktail_vote || '',
+    barNotes: householdRow.bar_notes || '',
     lodging: householdRow.lodging || '',
     needsShuttle: Boolean(householdRow.needs_shuttle),
     songRequest: householdRow.song_request || '',

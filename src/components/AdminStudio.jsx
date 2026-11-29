@@ -335,6 +335,54 @@ export function AdminStudio({ wedding, events, onWeddingUpdated }) {
               </div>
             </div>
 
+            {/* Open Bar & Liquor Preferences Breakdown */}
+            <div className="admin-panel">
+              <h3>Open Bar &amp; Liquor Preferences</h3>
+              {(() => {
+                const counts = {};
+                const notes = [];
+                for (const h of data.households || []) {
+                  for (const item of h.liquorPreferences || []) {
+                    counts[item] = (counts[item] || 0) + 1;
+                  }
+                  if (h.barNotes) notes.push({ name: h.householdName, note: h.barNotes });
+                }
+                const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                return entries.length === 0 ? (
+                  <p style={{ color: 'var(--ink-muted)', fontSize: '0.9rem' }}>
+                    No liquor or bar preferences submitted yet.
+                  </p>
+                ) : (
+                  <div>
+                    <div className="tag-row" style={{ marginTop: 0, marginBottom: 12 }}>
+                      {entries.map(([drink, count]) => (
+                        <span key={drink} className="prefill-pill">
+                          {drink}: {count} {count === 1 ? 'party' : 'parties'}
+                        </span>
+                      ))}
+                    </div>
+                    {notes.length > 0 && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {notes.map((n, idx) => (
+                          <div
+                            key={idx}
+                            style={{
+                              padding: '8px 10px',
+                              background: 'var(--bg-paper)',
+                              borderRadius: 6,
+                              fontSize: '0.84rem',
+                            }}
+                          >
+                            <strong>{n.name}:</strong> {n.note}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+
             <div className="form-grid-2">
               <div className="admin-panel">
                 <h3>Guest Blessings</h3>

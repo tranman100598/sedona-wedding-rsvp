@@ -2,15 +2,14 @@ import React from 'react';
 import {
   SedonaRedRocksArt,
   DoubleHappinessSeal,
-  LotusPlumDivider,
   CornerLattice,
 } from './Illustrations.jsx';
 
 export function HeroInvitation({ wedding, copy, onJumpTo }) {
   return (
-    <section id="invitation" className="hero-section">
+    <section id="invitation" className="hero-section" style={{ paddingBottom: 22 }}>
       <div className="container">
-        <article className="stationery-card">
+        <article className="stationery-card hero-compact">
           <div className="stationery-inner-frame">
             <CornerLattice className="corner-ornament corner-tl" />
             <CornerLattice className="corner-ornament corner-tr" />
@@ -18,7 +17,7 @@ export function HeroInvitation({ wedding, copy, onJumpTo }) {
             <CornerLattice className="corner-ornament corner-br" />
 
             <div className="hero-seal-row">
-              <DoubleHappinessSeal size={52} />
+              <DoubleHappinessSeal size={48} />
               <p className="kicker">{copy.ceremonialKicker}</p>
             </div>
 
@@ -30,22 +29,22 @@ export function HeroInvitation({ wedding, copy, onJumpTo }) {
 
             <p className="hero-subtitle">{copy.heroSubtitle}</p>
 
-            <div className="hero-art-wrap">
+            <div className="hero-art-wrap" style={{ maxWidth: 560, marginBottom: 20 }}>
               <SedonaRedRocksArt className="hero-art-svg" />
             </div>
 
-            <div className="hero-meta-strip">
+            <div className="hero-meta-strip" style={{ marginBottom: 20 }}>
               <div className="meta-item">
                 <span className="meta-label">Weekend</span>
                 <span className="meta-value">{wedding.weddingDateLabel}</span>
               </div>
               <div className="meta-item">
-                <span className="meta-label">Destination</span>
-                <span className="meta-value">{wedding.locationLabel}</span>
-              </div>
-              <div className="meta-item">
                 <span className="meta-label">Venue</span>
                 <span className="meta-value">{wedding.venueName}</span>
+              </div>
+              <div className="meta-item">
+                <span className="meta-label">Destination</span>
+                <span className="meta-value">{wedding.locationLabel}</span>
               </div>
             </div>
 
@@ -62,9 +61,9 @@ export function HeroInvitation({ wedding, copy, onJumpTo }) {
                 id="hero-schedule-btn"
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => onJumpTo('weekend')}
+                onClick={() => onJumpTo('planning-basics')}
               >
-                {copy.ctaSchedule}
+                Quick Planning Info
               </button>
             </div>
 
@@ -73,18 +72,6 @@ export function HeroInvitation({ wedding, copy, onJumpTo }) {
             </p>
           </div>
         </article>
-      </div>
-
-      <div className="divider-wrap">
-        <LotusPlumDivider />
-      </div>
-
-      <div className="container story-section">
-        <div className="story-box">
-          <p className="kicker">{copy.storyKicker}</p>
-          <h2>{wedding.storyHeading}</h2>
-          <p>{wedding.storyBody}</p>
-        </div>
       </div>
     </section>
   );

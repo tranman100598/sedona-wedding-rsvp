@@ -4,8 +4,8 @@ import { getWeddingConfig, getHouseholdByCode } from './lib/api.js';
 import { getSavedSession, clearSession } from './lib/companionStore.js';
 import { Header } from './components/Header.jsx';
 import { HeroInvitation } from './components/HeroInvitation.jsx';
-import { WeekendSchedule } from './components/WeekendSchedule.jsx';
-import { RsvpFlow } from './components/RsvpFlow.jsx';
+import { QuickRsvp } from './components/QuickRsvp.jsx';
+import { BasicPlanningInfo } from './components/BasicPlanningInfo.jsx';
 import { AdminStudio } from './components/AdminStudio.jsx';
 import { CompanionHub } from './components/CompanionHub.jsx';
 import { AuthModal } from './components/AuthModal.jsx';
@@ -67,7 +67,7 @@ export default function App() {
       setView('guest');
       setTimeout(() => {
         document.getElementById('rsvp')?.scrollIntoView({ behavior: 'smooth' });
-      }, 350);
+      }, 300);
       return;
     }
 
@@ -154,7 +154,6 @@ export default function App() {
             events={config.events}
             entrees={config.entrees}
             lang={lang}
-            copy={copy}
             onSignOut={handleSignOut}
           />
         ) : view === 'admin' ? (
@@ -166,13 +165,15 @@ export default function App() {
         ) : (
           <>
             <HeroInvitation wedding={config.wedding} copy={copy} onJumpTo={handleJumpTo} />
-            <WeekendSchedule events={config.events} lang={lang} copy={copy} />
-            <RsvpFlow
+            <QuickRsvp
               wedding={config.wedding}
               events={config.events}
-              entrees={config.entrees}
               copy={copy}
               initialCode={initialCode}
+              onOpenSignIn={() => {
+                setAuthModalMode('signin');
+                setAuthModalOpen(true);
+              }}
               onAccountCreated={(acct, updatedHousehold) => {
                 setSession(acct);
                 setActiveHousehold(updatedHousehold);
@@ -180,6 +181,7 @@ export default function App() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
+            <BasicPlanningInfo wedding={config.wedding} events={config.events} />
           </>
         )}
       </main>
