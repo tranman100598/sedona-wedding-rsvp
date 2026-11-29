@@ -171,16 +171,16 @@ function seedDatabase() {
     [
       'chapel',
       1,
-      'Chapel Gathering',
-      'Nghi Lễ Tại Nhà Nguyện',
-      '教堂祝福儀式',
+      'Chapel Gathering (Family & Bridal Party)',
+      'Nghi Lễ Nhà Nguyện (Gia Đình & Phù Dâu/Rể)',
+      '教堂祝福儀式（親友與伴郎伴娘）',
       'Saturday, Oct 17',
       '3:30 PM – 4:15 PM',
       'Tlaquepaque Chapel',
       'Desert Formal / Áo Dài / Qipao',
-      'Arrive at Tlaquepaque’s historic stone chapel for an intimate gathering, quiet blessings, and family moments before cocktail hour begins.',
+      'An intimate gathering inside Tlaquepaque’s historic stone chapel for our families, bridesmaids, and groomsmen before welcoming all guests at cocktail hour.',
       'chapel',
-      1,
+      0,
     ],
     [
       'cocktail',
@@ -301,7 +301,13 @@ function seedDatabase() {
     'dance',
     'sparkler-farewell',
   ]);
-  const mainEvents = allEvents;
+  const mainEvents = JSON.stringify([
+    'cocktail',
+    'ceremony',
+    'dinner-speeches',
+    'dance',
+    'sparkler-farewell',
+  ]);
 
   const insertHousehold = db.prepare(`
     INSERT INTO households (

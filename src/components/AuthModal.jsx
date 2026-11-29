@@ -171,20 +171,20 @@ export function AuthModal({ isOpen, initialMode = 'signin', initialClaimCode = '
             </form>
 
             <div className="demo-codes" style={{ marginTop: 18 }}>
-              <span style={{ width: '100%', fontWeight: 600 }}>Quick preview accounts (1-tap):</span>
-              <button
-                type="button"
-                className="code-chip"
-                onClick={() => quickDemoLogin('hannah.wu@example.com')}
-              >
-                Hannah Wu (Main Events)
-              </button>
+              <span style={{ width: '100%', fontWeight: 600 }}>Compare both schedules (1-tap login):</span>
               <button
                 type="button"
                 className="code-chip"
                 onClick={() => quickDemoLogin('kevin.pham@example.com')}
               >
-                Kevin Pham (Family + Tea Ceremony)
+                Kevin Pham · Bridal Party (3:30 PM Chapel)
+              </button>
+              <button
+                type="button"
+                className="code-chip"
+                onClick={() => quickDemoLogin('hannah.wu@example.com')}
+              >
+                Hannah Wu · Guest (4:15 PM Cocktail)
               </button>
             </div>
           </div>

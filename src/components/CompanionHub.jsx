@@ -21,8 +21,11 @@ import {
 import { getHouseholdAccounts } from '../lib/companionStore.js';
 import { submitHouseholdRsvp } from '../lib/api.js';
 
-function useWeddingCountdown() {
-  const targetMs = new Date('2026-10-17T15:30:00-07:00').getTime();
+function useWeddingCountdown(includesChapel) {
+  const targetIso = includesChapel
+    ? '2026-10-17T15:30:00-07:00'
+    : '2026-10-17T16:15:00-07:00';
+  const targetMs = new Date(targetIso).getTime();
   const calc = () => {
     const diff = Math.max(0, targetMs - Date.now());
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -32,9 +35,10 @@ function useWeddingCountdown() {
   };
   const [left, setLeft] = useState(calc);
   useEffect(() => {
+    setLeft(calc());
     const id = setInterval(() => setLeft(calc()), 60000);
     return () => clearInterval(id);
-  }, []);
+  }, [includesChapel]);
   return left;
 }
 
@@ -49,17 +53,19 @@ export function CompanionHub({
   onSignOut,
   onNotify,
 }) {
+  const myInvitedEvents = events.filter((ev) => household.invitedEvents.includes(ev.id));
+  const includesChapel = myInvitedEvents.some((ev) => ev.id === 'chapel');
+
   const [activeTab, setActiveTab] = useState('home'); // home | surveys | trip | explore | play
-  const [expandedEventId, setExpandedEventId] = useState(events[0]?.id || null);
+  const [expandedEventId, setExpandedEventId] = useState(myInvitedEvents[0]?.id || null);
   const [exploreFilter, setExploreFilter] = useState('all');
   const [copiedCode, setCopiedCode] = useState('');
   const [tripDraft, setTripDraft] = useState(household);
   const [savingTrip, setSavingTrip] = useState(false);
 
-  const countdown = useWeddingCountdown();
+  const countdown = useWeddingCountdown(includesChapel);
 
   const me = household.guests.find((g) => g.id === session.guestId) || household.guests[0];
-  const myInvitedEvents = events.filter((ev) => household.invitedEvents.includes(ev.id));
   const myEntree = entrees.find((m) => m.id === me?.entreeId);
   const myCocktail = SIGNATURE_COCKTAILS.find((c) => c.id === household.signatureCocktailVote);
   const householdAccounts = getHouseholdAccounts(household);
@@ -133,7 +139,8 @@ export function CompanionHub({
             <div>
               <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>{session.fullName}</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-                {household.householdName} · Pass {household.companionPassCode || household.inviteCode}
+                {household.householdName} ·{' '}
+                {includesChapel ? 'Family & Bridal Party · 3:30 PM' : 'Wedding Guest · 4:15 PM'}
               </div>
             </div>
           </div>
@@ -168,17 +175,22 @@ export function CompanionHub({
             <div className="stationery-card" style={{ padding: '22px 20px', textAlign: 'left' }}>
               <div className="hub-hero-grid">
                 <div>
-                  <p className="kicker">Tlaquepaque · {wedding.weddingDateLabel}</p>
+                  <p className="kicker">
+                    {includesChapel
+                      ? 'Family & Bridal Party · Arrive 3:30 PM'
+                      : 'Wedding Guest · Arrive 4:15 PM'}
+                  </p>
                   <h1 style={{ fontSize: 'clamp(1.85rem, 4vw, 2.55rem)', marginTop: 4 }}>
                     Welcome, {session.fullName.split(' ')[0]}
                   </h1>
                   <p style={{ color: 'var(--ink-soft)', marginTop: 6, fontSize: '0.92rem' }}>
-                    Everything for <strong>{wedding.partnerOne} &amp; {wedding.partnerTwo}</strong>’s
-                    Sedona celebration is unlocked below.
+                    {includesChapel
+                      ? 'Please arrive at Tlaquepaque Chapel at 3:30 PM for our intimate Family & Bridal Party gathering before cocktail hour.'
+                      : 'Please arrive at Patio de las Campanas at 4:15 PM for Cocktail Hour before our courtyard ceremony and dinner.'}
                   </p>
 
                   {!countdown.passed && (
-                    <div className="countdown-strip" aria-label="Countdown to wedding day">
+                    <div className="countdown-strip" aria-label="Countdown to arrival time">
                       <div className="cd-box">
                         <strong>{countdown.days}</strong>
                         <span>Days</span>
@@ -195,6 +207,9 @@ export function CompanionHub({
                   )}
 
                   <div className="hub-quick-pills">
+                    <span className="prefill-pill">
+                      {includesChapel ? '3:30 PM · Chapel' : '4:15 PM · Cocktail Hour'}
+                    </span>
                     <span className="prefill-pill">
                       Pass {household.companionPassCode || 'Confirmed'}
                     </span>

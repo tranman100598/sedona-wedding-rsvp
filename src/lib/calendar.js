@@ -61,8 +61,13 @@ export function buildRsvpReminderEvent(wedding) {
 }
 
 export function buildWeddingDayEvent(wedding, events = [], household = null) {
-  // Default wedding day is Saturday, Oct 17, 2026 (3:30 PM – 10:30 PM AZ MST)
   const ymd = parseHumanDateToYmd(wedding.weddingDateLabel, '20261017');
+  const includesChapel = events.some((e) => e.id === 'chapel');
+  const startLocal = includesChapel ? `${ymd}T153000` : `${ymd}T161500`;
+  const arrivalNote = includesChapel
+    ? 'Arrival: 3:30 PM at Tlaquepaque Chapel (Family & Bridal Party)'
+    : 'Arrival: 4:15 PM at Patio de las Campanas (Cocktail Hour)';
+
   const scheduleLines = events.map(
     (e) => `• ${e.timeLabel} — ${e.titleEn} (${e.venue.replace(', Tlaquepaque', '')})`
   );
@@ -73,19 +78,22 @@ export function buildWeddingDayEvent(wedding, events = [], household = null) {
 
   const descParts = [
     `${wedding.partnerOne} & ${wedding.partnerTwo}'s Official Wedding Celebration at ${wedding.venueName}!`,
+    arrivalNote,
   ];
   if (household?.companionPassCode) {
     descParts.push(`Your Sedona Hub Pass: ${household.companionPassCode}`);
   }
   if (scheduleLines.length > 0) {
-    descParts.push('', 'Wedding Day Schedule:', ...scheduleLines);
+    descParts.push('', 'Your Wedding Day Schedule:', ...scheduleLines);
   }
   descParts.push('', `Wedding App & Directions: ${appUrl}`);
 
   return {
-    filename: 'tommy-maxine-sedona-wedding-day.ics',
+    filename: includesChapel
+      ? 'tommy-maxine-sedona-wedding-chapel.ics'
+      : 'tommy-maxine-sedona-wedding-day.ics',
     title: `${wedding.partnerOne} & ${wedding.partnerTwo} — Sedona Wedding`,
-    startLocal: `${ymd}T153000`,
+    startLocal,
     endLocal: `${ymd}T223000`,
     tz: 'America/Phoenix',
     location: `${wedding.venueName}, ${wedding.venueAddress}`,

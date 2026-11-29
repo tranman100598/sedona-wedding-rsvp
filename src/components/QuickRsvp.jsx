@@ -280,18 +280,23 @@ export function QuickRsvp({
               </form>
 
               <div className="demo-codes">
-                <span>Try a sample code:</span>
-                {['LOTUS26', 'OOLONG26', 'MESA26', 'SUNSET26'].map((code) => (
+                <span style={{ width: '100%', fontWeight: 600 }}>Test different schedules:</span>
+                {[
+                  { code: 'LOTUS26', label: 'LOTUS26 · Family (3:30 PM Chapel)' },
+                  { code: 'OOLONG26', label: 'OOLONG26 · Family (3:30 PM Chapel)' },
+                  { code: 'MESA26', label: 'MESA26 · Guest +1 (4:15 PM Cocktail)' },
+                  { code: 'SUNSET26', label: 'SUNSET26 · Guest (4:15 PM Cocktail)' },
+                ].map((item) => (
                   <button
-                    key={code}
+                    key={item.code}
                     type="button"
                     className="code-chip"
                     onClick={() => {
-                      setQuery(code);
-                      handleLookup(null, code);
+                      setQuery(item.code);
+                      handleLookup(null, item.code);
                     }}
                   >
-                    {code}
+                    {item.label}
                   </button>
                 ))}
               </div>
@@ -491,7 +496,9 @@ export function QuickRsvp({
                           Wedding Celebration · {wedding.weddingDateLabel}
                         </div>
                         <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                          Chapel, Cocktail Hour, Ceremony, Dinner &amp; Speeches, Dance &amp; Sparklers
+                          {invitedEventObjects.some((e) => e.id === 'chapel')
+                            ? 'Arrive 3:30 PM (Family & Bridal Party) · Chapel, Cocktail, Ceremony, Dinner, Dance & Sparklers'
+                            : 'Arrive 4:15 PM · Cocktail Hour, Ceremony, Dinner & Speeches, Dance & Sparklers'}
                           {guestAttending && guestAttendingCount < invitedEventObjects.length
                             ? ` (${guestAttendingCount} of ${invitedEventObjects.length} parts)`
                             : ''}
@@ -698,7 +705,7 @@ export function QuickRsvp({
                   <div style={{ marginTop: 12 }}>
                     <CalendarQuickAdd
                       wedding={wedding}
-                      events={events}
+                      events={invitedEventObjects}
                       household={household}
                       showWeddingDay
                       showRsvpReminder={false}

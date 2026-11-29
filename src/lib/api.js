@@ -4,7 +4,7 @@
  * to a full localStorage-backed store when hosted statically (e.g. GitHub Pages).
  */
 
-const STORAGE_KEY = 'sedona_rsvp_static_store_v5';
+const STORAGE_KEY = 'sedona_rsvp_static_store_v6';
 let mode = 'unknown'; // 'unknown' | 'server' | 'static'
 
 function createInitialStaticState() {
@@ -16,8 +16,8 @@ function createInitialStaticState() {
     'dance',
     'sparkler-farewell',
   ];
+  // General guests arrive at 4:15 PM for Cocktail Hour (Chapel is Family & Bridal Party only)
   const mainEvents = [
-    'chapel',
     'cocktail',
     'ceremony',
     'dinner-speeches',
@@ -48,17 +48,17 @@ function createInitialStaticState() {
     events: [
       {
         id: 'chapel',
-        titleEn: 'Chapel Gathering',
-        titleVi: 'Nghi Lễ Tại Nhà Nguyện',
-        titleZh: '教堂祝福儀式',
+        titleEn: 'Chapel Gathering (Family & Bridal Party)',
+        titleVi: 'Nghi Lễ Nhà Nguyện (Gia Đình & Phù Dâu/Rể)',
+        titleZh: '教堂祝福儀式（親友與伴郎伴娘）',
         dayLabel: 'Saturday, Oct 17',
         timeLabel: '3:30 PM – 4:15 PM',
         venue: 'Tlaquepaque Chapel',
         attire: 'Desert Formal / Áo Dài / Qipao',
         description:
-          'Arrive at Tlaquepaque’s historic stone chapel for an intimate gathering, quiet blessings, and family moments before cocktail hour begins.',
+          'An intimate gathering inside Tlaquepaque’s historic stone chapel for our families, bridesmaids, and groomsmen before welcoming all guests at cocktail hour.',
         illustration: 'chapel',
-        defaultInvited: true,
+        defaultInvited: false,
       },
       {
         id: 'cocktail',

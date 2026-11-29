@@ -73,7 +73,7 @@ export function HeroInvitation({ wedding, events = [], copy, onJumpTo, onNotify 
             <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--line)' }}>
               <CalendarQuickAdd
                 wedding={wedding}
-                events={events}
+                events={events.filter((ev) => ev.defaultInvited !== false)}
                 showWeddingDay
                 showRsvpReminder
                 compact

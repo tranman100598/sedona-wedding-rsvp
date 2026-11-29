@@ -2,10 +2,13 @@ import React from 'react';
 import { LotusPlumDivider } from './Illustrations.jsx';
 
 /**
- * Compact, scannable pre-RSVP planning essentials so guests have just enough info
- * (dates, venue, airports, hotel range, wedding day schedule) to decide if they can make it.
+ * Compact, scannable pre-RSVP planning essentials.
+ * Public schedule starts at 4:15 PM (Cocktail Hour); Family & Bridal Party guests
+ * automatically see their earlier 3:30 PM Chapel arrival once they look up their invite or sign in.
  */
 export function BasicPlanningInfo({ wedding, events }) {
+  const publicEvents = events.filter((ev) => ev.defaultInvited !== false);
+
   return (
     <section id="planning-basics" className="weekend-section" style={{ paddingTop: 10 }}>
       <div className="container">
@@ -18,8 +21,8 @@ export function BasicPlanningInfo({ wedding, events }) {
           <h2>The Essentials Before You RSVP</h2>
           <p>
             A quick overview to help you check your calendar and travel plans. Once you RSVP above,
-            your personal hub unlocks full details, food &amp; liquor surveys, and one-click hotel,
-            flight, and car booking links.
+            your personal hub unlocks your exact arrival schedule, food &amp; liquor surveys, and
+            one-click hotel, flight, and car booking links.
           </p>
         </div>
 
@@ -28,8 +31,8 @@ export function BasicPlanningInfo({ wedding, events }) {
             <p className="kicker">When</p>
             <h3>{wedding.weddingDateLabel}</h3>
             <p>
-              Afternoon through late evening at Tlaquepaque — Chapel, Cocktail Hour, Ceremony,
-              Dinner &amp; Speeches, Dancing, and a Sparkler Farewell. Kindly RSVP by{' '}
+              Doors open at <strong>4:15 PM</strong> for Cocktail Hour, followed by Courtyard
+              Ceremony, Dinner &amp; Speeches, Dancing, and a Sparkler Farewell. Kindly RSVP by{' '}
               <strong>{wedding.rsvpDeadline}</strong>.
             </p>
           </article>
@@ -63,11 +66,11 @@ export function BasicPlanningInfo({ wedding, events }) {
           </article>
         </div>
 
-        {/* Wedding Day Schedule At a Glance */}
+        {/* Public Wedding Day Schedule (4:15 PM start; Chapel auto-unlocks for Family & Bridal Party) */}
         <div className="concierge-card" style={{ marginTop: 20 }}>
-          <p className="kicker">Wedding Day Schedule (Tentative Times)</p>
+          <p className="kicker">Wedding Day Schedule (General Guest Arrival · 4:15 PM)</p>
           <div className="glance-list">
-            {events.map((ev, idx) => (
+            {publicEvents.map((ev, idx) => (
               <div key={ev.id} className="glance-row">
                 <div>
                   <span className="glance-day">
@@ -81,9 +84,9 @@ export function BasicPlanningInfo({ wedding, events }) {
             ))}
           </div>
           <p className="field-hint" style={{ marginTop: 14 }}>
-            <strong>What unlocks after you RSVP:</strong> Dinner entrée &amp; allergy survey, open
-            bar &amp; liquor preference survey, one-click prefilled flight/car/hotel bookings near
-            Tlaquepaque, Sedona local guide, and cocktail-hour Trivia &amp; Bingo!
+            <strong>Family, Bridesmaids &amp; Groomsmen:</strong> Enter your invite code above (or
+            sign in) to see your personalized earlier <strong>3:30 PM Chapel Gathering</strong>{' '}
+            schedule and calendar invite!
           </p>
         </div>
       </div>
