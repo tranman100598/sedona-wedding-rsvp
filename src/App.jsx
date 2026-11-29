@@ -3,29 +3,20 @@ import { COPY } from './i18n/copy.js';
 import { getWeddingConfig, getHouseholdByCode } from './lib/api.js';
 import { getSavedSession, clearSession } from './lib/companionStore.js';
 import { Header } from './components/Header.jsx';
-import { HeroInvitation } from './components/HeroInvitation.jsx';
-import { QuickRsvp } from './components/QuickRsvp.jsx';
-import { BasicPlanningInfo } from './components/BasicPlanningInfo.jsx';
+import { TlaquepaqueJourney } from './components/TlaquepaqueJourney.jsx';
 import { AdminStudio } from './components/AdminStudio.jsx';
 import { CompanionHub } from './components/CompanionHub.jsx';
 import { AuthModal } from './components/AuthModal.jsx';
 import { Toast } from './components/Toast.jsx';
-import { EnvelopeEntrance } from './components/EnvelopeEntrance.jsx';
 import { DoubleHappinessSeal } from './components/Illustrations.jsx';
 import { startAmbientMelody, stopAmbientMelody } from './lib/ambientAudio.js';
 
-const ENTRANCE_SEEN_KEY = 'sedona_entrance_seen_v1';
-
 export default function App() {
   const [lang, setLang] = useState('en');
-  const [view, setView] = useState('guest'); // guest | hub | admin
+  const [view, setView] = useState('guest'); // guest (TlaquepaqueJourney) | hub | admin
   const [config, setConfig] = useState(null);
   const [error, setError] = useState('');
   const [initialCode, setInitialCode] = useState('');
-
-  // The Digital Yes–inspired 2-Act Sedona × Tlaquepaque Envelope Entrance & Ambient Sound
-  const [showEntrance, setShowEntrance] = useState(false);
-  const [entranceIsReplay, setEntranceIsReplay] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
 
   // Unified guest account session + household
@@ -55,7 +46,7 @@ export default function App() {
   }, []);
 
   const hydrateSessionHousehold = useCallback(async (acct) => {
-    if (!acct?.inviteCode) return;
+    if (!acct?.inviteCode) return null;
     try {
       const res = await getHouseholdByCode(acct.inviteCode);
       setSession(acct);
@@ -74,7 +65,7 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
     const claim = params.get('claim');
-    const forceEntrance = params.get('entrance') === '1';
+    const forceFront = params.get('entrance') === '1' || params.get('front') === '1';
 
     if (claim) {
       setInitialClaimCode(claim);
@@ -86,46 +77,16 @@ export default function App() {
     if (code) {
       setInitialCode(code);
       setView('guest');
-      setTimeout(() => {
-        document.getElementById('rsvp')?.scrollIntoView({ behavior: 'smooth' });
-      }, 300);
       return;
     }
 
     const saved = getSavedSession();
     if (saved) {
       hydrateSessionHousehold(saved).then((hh) => {
-        if (hh) setView('hub');
+        if (hh && !forceFront) setView('hub');
       });
-      if (forceEntrance) {
-        setEntranceIsReplay(true);
-        setShowEntrance(true);
-      }
-      return;
-    }
-
-    const alreadySeen =
-      typeof sessionStorage !== 'undefined' && sessionStorage.getItem(ENTRANCE_SEEN_KEY) === '1';
-    if (forceEntrance || !alreadySeen) {
-      setEntranceIsReplay(forceEntrance);
-      setShowEntrance(true);
     }
   }, [loadWedding, hydrateSessionHousehold]);
-
-  const handleEntranceComplete = useCallback(() => {
-    try {
-      sessionStorage.setItem(ENTRANCE_SEEN_KEY, '1');
-    } catch {
-      // ignore private-mode storage errors
-    }
-    setShowEntrance(false);
-    setEntranceIsReplay(false);
-  }, []);
-
-  function handleReplayEntrance() {
-    setEntranceIsReplay(true);
-    setShowEntrance(true);
-  }
 
   function handleToggleMusic() {
     if (musicOn) {
@@ -143,7 +104,7 @@ export default function App() {
       setView('guest');
       setTimeout(() => {
         document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 80);
+      }, 120);
     } else {
       document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
     }
@@ -188,85 +149,83 @@ export default function App() {
     );
   }
 
+  const isFrontJourney = view === 'guest';
+
   return (
     <>
-      {showEntrance && (
-        <EnvelopeEntrance
+      {!isFrontJourney && (
+        <Header
           wedding={config.wedding}
-          isReplay={entranceIsReplay}
-          onComplete={handleEntranceComplete}
-          onMusicStarted={() => setMusicOn(true)}
+          lang={lang}
+          setLang={setLang}
+          copy={copy}
+          view={view}
+          setView={setView}
+          onJumpTo={handleJumpTo}
+          session={session}
+          onOpenAuth={(mode) => {
+            setAuthModalMode(mode);
+            setAuthModalOpen(true);
+          }}
         />
       )}
 
-      <Header
-        wedding={config.wedding}
-        lang={lang}
-        setLang={setLang}
-        copy={copy}
-        view={view}
-        setView={setView}
-        onJumpTo={handleJumpTo}
-        session={session}
-        onOpenAuth={(mode) => {
-          setAuthModalMode(mode);
-          setAuthModalOpen(true);
-        }}
-      />
-
-      <main>
-        {view === 'hub' && session && activeHousehold ? (
-          <CompanionHub
-            session={session}
-            household={activeHousehold}
-            onHouseholdUpdated={(updated) => setActiveHousehold(updated)}
-            wedding={config.wedding}
-            events={config.events}
-            entrees={config.entrees}
-            lang={lang}
-            onSignOut={handleSignOut}
-            onNotify={showToast}
-          />
-        ) : view === 'admin' ? (
-          <AdminStudio
-            wedding={config.wedding}
-            events={config.events}
-            onWeddingUpdated={() => {
-              loadWedding();
-              showToast('Invitation settings updated live!');
-            }}
-          />
-        ) : (
-          <>
-            <HeroInvitation
+      {isFrontJourney ? (
+        <TlaquepaqueJourney
+          wedding={config.wedding}
+          events={config.events}
+          copy={copy}
+          lang={lang}
+          setLang={setLang}
+          initialCode={initialCode}
+          session={session}
+          onOpenAuth={(mode) => {
+            setAuthModalMode(mode);
+            setAuthModalOpen(true);
+          }}
+          onGoHub={() => {
+            setView('hub');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onAccountCreated={(acct, updatedHousehold) => {
+            setSession(acct);
+            setActiveHousehold(updatedHousehold);
+            setView('hub');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onNotify={showToast}
+          onMusicStarted={() => setMusicOn(true)}
+          onOpenAdmin={() => {
+            setView('admin');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      ) : (
+        <main>
+          {view === 'hub' && session && activeHousehold ? (
+            <CompanionHub
+              session={session}
+              household={activeHousehold}
+              onHouseholdUpdated={(updated) => setActiveHousehold(updated)}
               wedding={config.wedding}
               events={config.events}
-              copy={copy}
-              onJumpTo={handleJumpTo}
+              entrees={config.entrees}
+              lang={lang}
+              onSignOut={handleSignOut}
               onNotify={showToast}
-              onReplayEntrance={handleReplayEntrance}
             />
-            <QuickRsvp
+          ) : (
+            <AdminStudio
               wedding={config.wedding}
               events={config.events}
-              copy={copy}
-              initialCode={initialCode}
-              onNotify={showToast}
-              onOpenSignIn={() => {
-                setAuthModalMode('signin');
-                setAuthModalOpen(true);
-              }}
-              onAccountCreated={(acct, updatedHousehold) => {
-                setSession(acct);
-                setActiveHousehold(updatedHousehold);
-                setView('hub');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+              onWeddingUpdated={() => {
+                loadWedding();
+                showToast('Invitation settings updated live!');
               }}
             />
-            <BasicPlanningInfo wedding={config.wedding} events={config.events} />
-          </>
-        )}
-      </main>
+          )}
+        </main>
+      )}
 
       <AuthModal
         isOpen={authModalOpen}
@@ -276,57 +235,68 @@ export default function App() {
         onAuthenticated={handleAuthenticated}
       />
 
-      {!showEntrance && (
-        <button
-          id="ambient-music-toggle"
-          type="button"
-          className={`music-toggle-pill ${musicOn ? 'playing' : ''} ${view === 'hub' ? 'hub-raised' : ''}`}
-          onClick={handleToggleMusic}
-          aria-pressed={musicOn}
-          aria-label={musicOn ? 'Mute ambient wedding melody' : 'Play gentle ambient wedding melody'}
-        >
-          <span className="music-dot" aria-hidden="true" />
-          <span>{musicOn ? 'Music On' : 'Play Music'}</span>
-        </button>
-      )}
+      <button
+        id="ambient-music-toggle"
+        type="button"
+        className={`music-toggle-pill ${musicOn ? 'playing' : ''} ${view === 'hub' ? 'hub-raised' : ''}`}
+        onClick={handleToggleMusic}
+        aria-pressed={musicOn}
+        aria-label={musicOn ? 'Mute ambient wedding melody' : 'Play gentle ambient wedding melody'}
+      >
+        <span className="music-dot" aria-hidden="true" />
+        <span>{musicOn ? 'Music On' : 'Play Music'}</span>
+      </button>
 
       <Toast message={toastMsg} />
 
-      <footer className={`site-footer ${view === 'hub' ? 'hub-footer-pad' : ''}`}>
-        <div className="container">
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
-            <DoubleHappinessSeal size={30} />
-          </div>
-          <p>
-            {config.wedding.partnerOne} &amp; {config.wedding.partnerTwo} ·{' '}
-            {config.wedding.venueName} · {config.wedding.weddingDateLabel}
-          </p>
-          <p style={{ marginTop: 4, fontSize: '0.78rem' }}>
-            Chúc Trăm Năm Hạnh Phúc · 百年好合
-          </p>
-          <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button
-              id="footer-replay-entrance-btn"
-              type="button"
-              className="footer-admin-link"
-              onClick={handleReplayEntrance}
-            >
-              ✦ Replay Envelope Entrance
-            </button>
-            <button
-              id="footer-host-studio-btn"
-              type="button"
-              className="footer-admin-link"
-              onClick={() => {
-                setView(view === 'admin' ? (session ? 'hub' : 'guest') : 'admin');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+      {!isFrontJourney && (
+        <footer className={`site-footer ${view === 'hub' ? 'hub-footer-pad' : ''}`}>
+          <div className="container">
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
+              <DoubleHappinessSeal size={30} />
+            </div>
+            <p>
+              {config.wedding.partnerOne} &amp; {config.wedding.partnerTwo} ·{' '}
+              {config.wedding.venueName} · {config.wedding.weddingDateLabel}
+            </p>
+            <p style={{ marginTop: 4, fontSize: '0.78rem' }}>
+              Chúc Trăm Năm Hạnh Phúc · 百年好合
+            </p>
+            <div
+              style={{
+                marginTop: 14,
+                display: 'flex',
+                justifyContent: 'center',
+                gap: 10,
+                flexWrap: 'wrap',
               }}
             >
-              {view === 'admin' ? '← Back to Wedding App' : 'Host Studio (Couple Login)'}
-            </button>
+              <button
+                id="footer-visit-journey-btn"
+                type="button"
+                className="footer-admin-link"
+                onClick={() => {
+                  setView('guest');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              >
+                ✦ View Tlaquepaque Invitation
+              </button>
+              <button
+                id="footer-host-studio-btn"
+                type="button"
+                className="footer-admin-link"
+                onClick={() => {
+                  setView(view === 'admin' ? (session ? 'hub' : 'guest') : 'admin');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              >
+                {view === 'admin' ? '← Back to Wedding App' : 'Host Studio (Couple Login)'}
+              </button>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </>
   );
 }

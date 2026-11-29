@@ -14,6 +14,7 @@ export function QuickRsvp({
   events,
   copy,
   initialCode = '',
+  preloadedHousehold = null,
   onAccountCreated,
   onOpenSignIn,
   onNotify,
@@ -39,10 +40,12 @@ export function QuickRsvp({
   const [expandedGuests, setExpandedGuests] = useState({});
 
   useEffect(() => {
-    if (initialCode) {
+    if (preloadedHousehold) {
+      selectHousehold(preloadedHousehold);
+    } else if (initialCode) {
       loadByCode(initialCode);
     }
-  }, [initialCode]);
+  }, [preloadedHousehold, initialCode]);
 
   async function loadByCode(code) {
     setError('');
