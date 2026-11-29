@@ -1,0 +1,392 @@
+/* =========================================================================
+   DIRECTED 5-SCENE SEDONA × TLAQUEPAQUE STORYBOOK ENGINE (60FPS FIXED-RATE)
+   ========================================================================= */
+
+.storybook-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #f8eee0;
+}
+
+.story-scene {
+  position: fixed;
+  inset: 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.62s ease;
+}
+
+.story-scene.is-active {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.story-scene.is-above {
+  transform: translate3d(0, -100%, 0) scale(0.96);
+  opacity: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.story-scene.is-below {
+  transform: translate3d(0, 100%, 0) scale(1.02);
+  opacity: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.scene-warm {
+  background: #f8eee0;
+}
+
+.scene-twilight {
+  background: #2a1b27;
+}
+
+/* Smooth inner scroller for tall scenes (Schedule / RSVP on small phones) */
+.scene-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-top: 57px;
+}
+
+@media (max-width: 720px) {
+  .scene-scroller {
+    padding-top: 94px;
+  }
+}
+
+/* Directed top progress bar smooth fixed-rate slide */
+.directed-progress {
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* =========================================================
+   SCENE 0: THE SEALED GATE — ENVELOPE + PARTING GREENERY
+   ========================================================= */
+
+.scene-gate {
+  background: #f6ebdd;
+}
+
+.gate-scene-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gate-art-layer {
+  position: absolute;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.9s ease;
+}
+
+.gate-art-sedona,
+.gate-art-arch {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 54%;
+}
+
+.gate-art-green-l {
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 52%;
+  max-width: 520px;
+  transform-origin: left center;
+}
+
+.gate-art-green-r {
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 52%;
+  max-width: 520px;
+  transform-origin: right center;
+}
+
+.gate-art-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(43, 27, 20, 0.22) 0%,
+    rgba(34, 19, 14, 0.56) 100%
+  );
+  opacity: 0.85;
+  transition: opacity 0.8s ease;
+}
+
+.gate-scroll-center {
+  position: relative;
+  z-index: 45;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(62px, calc(env(safe-area-inset-top) + 52px)) 16px max(70px, calc(env(safe-area-inset-bottom) + 60px));
+}
+
+/* Gate Opening Choreography (Act 1 -> Act 2) */
+.gate-anim-opening .gate-art-veil {
+  opacity: 0.44;
+}
+
+.gate-anim-opening .gate-art-arch {
+  transform: translate3d(0, 0, 0) scale(1.04);
+}
+
+.gate-anim-opening .gate-art-green-l {
+  transform: translate3d(-8%, 0, 0) scale(1.03);
+}
+
+.gate-anim-opening .gate-art-green-r {
+  transform: translate3d(8%, 0, 0) scale(1.03);
+}
+
+.gate-anim-opening .envelope-3d,
+.gate-anim-entering .envelope-3d {
+  animation: none;
+}
+
+.gate-anim-opening .wax-seal,
+.gate-anim-entering .wax-seal {
+  animation: none;
+  opacity: 0;
+  transform: translate(-50%, -82%) scale(1.24);
+}
+
+.gate-anim-opening .envelope-flap,
+.gate-anim-entering .envelope-flap {
+  transform: rotateX(-178deg);
+  z-index: 1;
+}
+
+.gate-anim-opening .envelope-card-insert,
+.gate-anim-entering .envelope-card-insert {
+  transform: translateY(-56%) scale(1.03);
+  box-shadow: 0 20px 36px -10px rgba(43, 25, 16, 0.34);
+}
+
+.gate-anim-opening .gate-unlock-card,
+.gate-anim-entering .gate-unlock-card {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  pointer-events: none;
+}
+
+.gate-anim-entering .gate-art-veil {
+  opacity: 0.14;
+}
+
+.gate-anim-entering .gate-art-sedona {
+  transform: translate3d(0, 0, 0) scale(1.08);
+}
+
+.gate-anim-entering .gate-art-arch {
+  transform: translate3d(0, 0, 0) scale(1.36);
+}
+
+.gate-anim-entering .gate-art-green-l {
+  transform: translate3d(-66%, 0, 0) scale(1.16);
+  opacity: 0.38;
+}
+
+.gate-anim-entering .gate-art-green-r {
+  transform: translate3d(66%, 0, 0) scale(1.16);
+  opacity: 0.38;
+}
+
+.gate-anim-entering .envelope-stage {
+  opacity: 0;
+  transform: translate3d(0, 70px, 0) scale(0.9);
+  pointer-events: none;
+}
+
+.gate-anim-entering .wt-welcome-banner {
+  opacity: 1;
+  transform: translate3d(0, -6px, 0) scale(1.03);
+}
+
+/* =========================================================
+   UNIFIED DIORAMA + CARVED ADOBE COURTYARD SCENES (1–4)
+   ========================================================= */
+
+.scene-diorama-header {
+  width: 100%;
+  line-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.scene-diorama-svg {
+  display: block;
+  width: 100%;
+  height: clamp(190px, 31vh, 290px);
+}
+
+.scene-courtyard-canvas {
+  background: linear-gradient(180deg, #f8eee0 0%, #f1e0ca 100%);
+  padding: 6px 0 max(96px, calc(env(safe-area-inset-bottom) + 78px));
+  min-height: calc(100vh - 240px);
+}
+
+.scene-twilight-canvas {
+  background: linear-gradient(180deg, #2a1b27 0%, #372130 52%, #221520 100%);
+  padding: 8px 0 max(100px, calc(env(safe-area-inset-bottom) + 82px));
+  min-height: calc(100vh - 220px);
+}
+
+.scene-body-container {
+  max-width: 860px;
+}
+
+/* Scene 1: Seamless Archway Welcome Panel (integrated into warm stucco canvas) */
+.integrated-arch-panel {
+  position: relative;
+  margin-top: -8px;
+  padding: 28px 26px 26px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fdf6eb 0%, #f5e6d2 100%);
+  border: 1.5px solid rgba(164, 74, 52, 0.38);
+  box-shadow:
+    inset 0 0 0 4px rgba(255, 251, 245, 0.72),
+    0 18px 38px -20px rgba(68, 32, 18, 0.28);
+  text-align: center;
+}
+
+/* Scene 2: Story Header embedded right onto Patio del Norte sandstone canvas */
+.courtyard-story-header {
+  text-align: center;
+  padding: 12px 10px 24px;
+}
+
+/* Scene 4: Twilight RSVP Heading */
+.twilight-rsvp-heading-wrap {
+  text-align: center;
+  padding: 10px 10px 18px;
+}
+
+/* Choreographed Fixed-Rate Staggered Inner Scene Entrances */
+.scene-stagger-1,
+.scene-stagger-2,
+.scene-stagger-3 {
+  will-change: transform, opacity;
+}
+
+.story-scene:not(.is-active) .scene-stagger-1,
+.story-scene:not(.is-active) .scene-stagger-2,
+.story-scene:not(.is-active) .scene-stagger-3 {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: none;
+}
+
+.story-scene.is-active .scene-stagger-1 {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.56s ease 0.16s,
+    transform 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+}
+
+.story-scene.is-active .scene-stagger-2 {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.56s ease 0.28s,
+    transform 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
+}
+
+.story-scene.is-active .scene-stagger-3 {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.56s ease 0.4s,
+    transform 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
+}
+
+/* Guided Back / Next Footer Bar inside each scene */
+.guided-footer-bar {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px dashed rgba(164, 74, 52, 0.32);
+}
+
+.twilight-guide-bar {
+  border-top-color: rgba(246, 207, 169, 0.25);
+}
+
+.guide-back-btn {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(164, 74, 52, 0.34);
+  background: #fbf2e5;
+  color: var(--terracotta-deep);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.guide-back-btn:hover {
+  background: #f3e1cc;
+}
+
+.guide-back-btn:active {
+  transform: scale(0.96);
+}
+
+.guide-back-btn.dark {
+  background: rgba(255, 248, 239, 0.1);
+  border-color: rgba(246, 207, 169, 0.38);
+  color: #fde8c6;
+}
+
+.guide-back-btn.dark:hover {
+  background: rgba(255, 248, 239, 0.18);
+}
+
+.guide-next-btn {
+  min-height: 46px;
+  padding: 11px 22px;
+}
+
+@media (max-width: 640px) {
+  .integrated-arch-panel {
+    padding: 22px 16px 20px;
+  }
+  .guided-footer-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .guide-next-btn,
+  .guide-back-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
