@@ -8,7 +8,7 @@ import {
   addJukeboxSong,
   postLiveBlessing,
 } from '../lib/companionStore.js';
-import { DoubleHappinessSeal } from './Illustrations.jsx';
+import { DoubleHappinessSeal, CelebrationBurst } from './Illustrations.jsx';
 
 const WINNING_LINES = [
   ['b0', 'b1', 'b2'],
@@ -21,7 +21,7 @@ const WINNING_LINES = [
   ['b2', 'b4', 'b6'],
 ];
 
-export function PlayArcade({ session }) {
+export function PlayArcade({ session, onNotify }) {
   const [subTab, setSubTab] = useState('trivia'); // trivia | bingo | jukebox
   const [playState, setPlayState] = useState(() => getPlayState(session.key));
 
@@ -64,6 +64,7 @@ export function PlayArcade({ session }) {
         total: TRIVIA_QUESTIONS.length,
       });
       setPlayState(updated);
+      onNotify?.(`Score ${score}/${TRIVIA_QUESTIONS.length} posted to Leaderboard!`);
     }
   }
 
@@ -75,13 +76,21 @@ export function PlayArcade({ session }) {
   }
 
   function handleBingoToggle(cellId) {
-    setPlayState(toggleBingoCell({ accountKey: session.key, cellId }));
+    const prevLines = bingoCount;
+    const next = toggleBingoCell({ accountKey: session.key, cellId });
+    setPlayState(next);
+    const nextSet = new Set(next.bingoChecked || ['b4']);
+    const nextLines = WINNING_LINES.filter((line) => line.every((id) => nextSet.has(id))).length;
+    if (nextLines > prevLines) {
+      onNotify?.('囍 BINGO! Show your card at Cocktail Hour!');
+    }
   }
 
   function handleUpvote(songId) {
     if (upvotedIds.has(songId)) return;
     setUpvotedIds(new Set([...upvotedIds, songId]));
     setPlayState(upvoteJukeboxSong({ accountKey: session.key, songId }));
+    onNotify?.('Song upvoted for the DJ!');
   }
 
   function handleAddSong(e) {
@@ -95,6 +104,7 @@ export function PlayArcade({ session }) {
       })
     );
     setNewSong('');
+    onNotify?.('Added to the Dance Floor Queue!');
   }
 
   function handleAddBlessing(e) {
@@ -108,6 +118,7 @@ export function PlayArcade({ session }) {
       })
     );
     setNewBlessing('');
+    onNotify?.('Posted to Tommy & Maxine’s Blessings Wall!');
   }
 
   return (
@@ -202,7 +213,8 @@ export function PlayArcade({ session }) {
               </div>
             ) : (
               <div style={{ textAlign: 'center', padding: '14px 4px' }}>
-                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
+                <div style={{ position: 'relative', display: 'inline-flex', justifyContent: 'center', marginBottom: 10 }}>
+                  <CelebrationBurst active={finished} />
                   <DoubleHappinessSeal size={54} stamped />
                 </div>
                 <div className="pass-code" style={{ fontSize: '2.4rem' }}>

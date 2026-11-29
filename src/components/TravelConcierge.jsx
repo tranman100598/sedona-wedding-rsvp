@@ -10,8 +10,12 @@ import {
   getHotelBookingLinks,
 } from '../lib/travelConcierge.js';
 
-export function TravelConcierge({ household, setHousehold, attendingCount, wedding }) {
-  const [hotelFilter, setHotelFilter] = useState('all'); // all | walking | luxury | value
+export function TravelConcierge({ household, setHousehold, attendingCount, wedding, onNotify }) {
+  const originType = household.travelOriginType || 'out-of-state';
+  const [activePanel, setActivePanel] = useState(
+    originType === 'in-state' ? 'hotels' : 'flights'
+  ); // flights | cars | hotels
+  const [hotelFilter, setHotelFilter] = useState('all');
   const [customOrigin, setCustomOrigin] = useState(
     household.departureAirport &&
       !ORIGIN_AIRPORTS.some((a) => a.code === household.departureAirport)
@@ -21,7 +25,6 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
 
   const arrivalDate = household.arrivalDate || wedding.weddingIsoStart || '2026-10-16';
   const departureDate = household.departureDate || wedding.weddingIsoEnd || '2026-10-18';
-  const originType = household.travelOriginType || 'out-of-state';
   const arrivalAirport = household.arrivalAirport || 'PHX';
   const departureAirport = household.departureAirport || 'LAX';
   const flightBooked = Boolean(household.flightBooked);
@@ -58,16 +61,35 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
     return acc;
   }, {});
 
+  const panelTabs =
+    originType === 'out-of-state'
+      ? [
+          { id: 'flights', label: flightBooked ? '1. Flights ✓' : '1. Flights' },
+          {
+            id: 'cars',
+            label: rentalCarStatus === 'booked' ? '2. Car Rental ✓' : '2. Car Rental',
+          },
+          { id: 'hotels', label: household.lodging ? '3. Hotels ✓' : '3. Hotels' },
+        ]
+      : [
+          { id: 'hotels', label: household.lodging ? '1. Hotels Near Venue ✓' : '1. Hotels Near Venue' },
+          { id: 'cars', label: '2. Driving & Car Rental' },
+        ];
+
+  const currentTab = panelTabs.some((t) => t.id === activePanel)
+    ? activePanel
+    : panelTabs[0].id;
+
   return (
     <div className="concierge-stack">
-      {/* 1. ORIGIN + TRIP DATES */}
+      {/* Compact Trip Origin & Shared Dates Card */}
       <div className="concierge-card">
         <div className="concierge-card-head">
           <div>
-            <p className="kicker">Step 1 · Your Trip</p>
-            <h3>Where Are You Traveling From?</h3>
+            <p className="kicker">Your Trip Details</p>
+            <h3>Origin &amp; Travel Dates</h3>
           </div>
-          <span className="prefill-pill">Auto-prefilling: {dateSummary}</span>
+          <span className="prefill-pill">Prefilling: {dateSummary}</span>
         </div>
 
         <div className="origin-toggle-grid">
@@ -75,41 +97,43 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
             id="origin-out-of-state"
             type="button"
             className={`origin-choice ${originType === 'out-of-state' ? 'selected' : ''}`}
-            onClick={() =>
+            onClick={() => {
               setHousehold({
                 ...household,
                 travelOriginType: 'out-of-state',
                 arrivalDate,
                 departureDate,
-              })
-            }
+              });
+              setActivePanel('flights');
+            }}
           >
             <strong>Outside Arizona</strong>
-            <span>Show prefilled flights, rental cars &amp; hotels near Tlaquepaque</span>
+            <span>Prefilled flights, rental cars &amp; hotels</span>
           </button>
 
           <button
             id="origin-in-state"
             type="button"
             className={`origin-choice ${originType === 'in-state' ? 'selected' : ''}`}
-            onClick={() =>
+            onClick={() => {
               setHousehold({
                 ...household,
                 travelOriginType: 'in-state',
                 arrivalDate,
                 departureDate,
-              })
-            }
+              });
+              setActivePanel('hotels');
+            }}
           >
             <strong>Already in Arizona</strong>
-            <span>Skip flights — show driving directions &amp; hotels near Tlaquepaque</span>
+            <span>Skip flights — directions &amp; nearby hotels</span>
           </button>
         </div>
 
         <div className="form-grid-2" style={{ marginTop: 14 }}>
           <div className="field-group">
             <label className="field-label" htmlFor="rsvp-arrival">
-              Arrival / Check-in Date
+              Arrival / Check-in
             </label>
             <input
               id="rsvp-arrival"
@@ -121,7 +145,7 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
           </div>
           <div className="field-group">
             <label className="field-label" htmlFor="rsvp-departure">
-              Departure / Check-out Date
+              Departure / Check-out
             </label>
             <input
               id="rsvp-departure"
@@ -134,13 +158,29 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
         </div>
       </div>
 
-      {/* 2. OUT-OF-STATE: FLIGHTS + PREFILLED AIRLINES */}
-      {originType === 'out-of-state' && (
-        <div className="concierge-card">
+      {/* Sleek Segmented Switcher — 1 tap between Flights, Car Rental, and Hotels! */}
+      <div className="segment-bar" role="tablist" aria-label="Travel booking tools">
+        {panelTabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={currentTab === t.id}
+            className={`segment-btn ${currentTab === t.id ? 'active' : ''}`}
+            onClick={() => setActivePanel(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* PANEL: FLIGHTS */}
+      {currentTab === 'flights' && originType === 'out-of-state' && (
+        <div key="panel-flights" className="concierge-card anim-step-enter">
           <div className="concierge-card-head">
             <div>
-              <p className="kicker">Step 2 · Flights</p>
-              <h3>Flight Assistance &amp; One-Click Airline Search</h3>
+              <p className="kicker">Prefilled Flight Search</p>
+              <h3>Flights Into Arizona</h3>
             </div>
           </div>
 
@@ -159,14 +199,14 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
               className={`choice-btn accept ${flightBooked ? 'selected' : ''}`}
               onClick={() => setHousehold({ ...household, flightBooked: true })}
             >
-              Already Booked Flights ✓
+              Already Booked ✓
             </button>
           </div>
 
           <div className="form-grid-2">
             <div className="field-group">
               <label className="field-label" htmlFor="departure-airport-select">
-                Flying From (Departure Airport)
+                Flying From
               </label>
               <select
                 id="departure-airport-select"
@@ -190,7 +230,7 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
                     ))}
                   </optgroup>
                 ))}
-                <option value="__custom__">Other airport (enter 3-letter code)…</option>
+                <option value="__custom__">Other airport (3-letter code)…</option>
               </select>
               {customOrigin !== '' || !ORIGIN_AIRPORTS.some((a) => a.code === departureAirport) ? (
                 <input
@@ -203,14 +243,14 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
                     setCustomOrigin(val);
                     setHousehold({ ...household, departureAirport: val });
                   }}
-                  placeholder="Enter 3-letter code (e.g. PHL, YVR)"
+                  placeholder="e.g. PHL, YVR"
                 />
               ) : null}
             </div>
 
             <div className="field-group">
               <label className="field-label" htmlFor="arrival-airport-select">
-                Flying Into (Arizona Airport)
+                Flying Into
               </label>
               <select
                 id="arrival-airport-select"
@@ -233,11 +273,7 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
           {!flightBooked ? (
             <div style={{ marginTop: 18 }}>
               <p className="field-label" style={{ marginBottom: 8 }}>
-                Available Airlines for {effectiveOrigin} → {arrivalAirport} ({dateSummary})
-              </p>
-              <p className="field-hint" style={{ marginBottom: 12 }}>
-                Tap any airline below — your origin, destination, dates, and guest count are
-                already prefilled.
+                One-Click Airlines for {effectiveOrigin} → {arrivalAirport}
               </p>
               <div className="booking-link-grid">
                 {airlines.map((a) => (
@@ -252,9 +288,7 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
                       <div className="booking-link-title">{a.name}</div>
                       <div className="booking-link-note">{a.note}</div>
                     </div>
-                    <span className="booking-arrow" aria-hidden="true">
-                      ↗
-                    </span>
+                    <span className="booking-arrow" aria-hidden="true">↗</span>
                   </a>
                 ))}
               </div>
@@ -263,7 +297,7 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
             <div className="booked-flight-box">
               <div className="field-group">
                 <label className="field-label" htmlFor="flight-details-input">
-                  Airline, Flight # &amp; Arrival Time (optional — helps us coordinate welcomes)
+                  Airline, Flight # &amp; Arrival Time (optional)
                 </label>
                 <input
                   id="flight-details-input"
@@ -273,213 +307,195 @@ export function TravelConcierge({ household, setHousehold, attendingCount, weddi
                   placeholder="e.g. Southwest WN 1420 landing at PHX at 1:30 PM"
                 />
               </div>
-              <p className="booked-handoff-note">
-                ✓ Great — since you’re landing at <strong>{arrivalAirport}</strong> on{' '}
-                <strong>{formatNiceDate(arrivalDate)}</strong>, we prefilled your car rental links
-                below automatically.
-              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 10 }}>
+                <p className="booked-handoff-note" style={{ margin: 0 }}>
+                  ✓ Your rental car search is prefilled for <strong>{arrivalAirport}</strong>!
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-sage btn-sm"
+                  onClick={() => setActivePanel('cars')}
+                >
+                  Open Prefilled Car Rentals →
+                </button>
+              </div>
             </div>
           )}
         </div>
       )}
 
-      {/* 3. RENTAL CAR OR IN-STATE DRIVING */}
-      {originType === 'out-of-state' ? (
-        <div className="concierge-card">
+      {/* PANEL: RENTAL CARS / DRIVING */}
+      {currentTab === 'cars' && (
+        <div key="panel-cars" className="concierge-card anim-step-enter">
           <div className="concierge-card-head">
             <div>
-              <p className="kicker">Step 3 · Getting to Sedona</p>
-              <h3>Prefilled Rental Cars from {arrivalAirport}</h3>
+              <p className="kicker">Getting to Tlaquepaque</p>
+              <h3>
+                {originType === 'out-of-state'
+                  ? `Prefilled Rental Cars from ${arrivalAirport}`
+                  : 'Driving & Optional Car Rentals'}
+              </h3>
             </div>
             <span className="prefill-pill">
-              Pickup: {arrivalAirport} · {formatNiceDate(arrivalDate)} – {formatNiceDate(departureDate)}
+              {arrivalAirport} · {formatNiceDate(arrivalDate)} – {formatNiceDate(departureDate)}
             </span>
           </div>
 
-          <div className="tag-row" style={{ marginTop: 0, marginBottom: 14 }}>
-            {[
-              ['need', 'Need a Rental Car'],
-              ['booked', 'Rental Already Booked ✓'],
-              ['shuttle', 'Carpooling / Groome Shuttle'],
-            ].map(([val, label]) => (
-              <button
-                key={val}
-                type="button"
-                className={`diet-tag ${rentalCarStatus === val ? 'selected' : ''}`}
-                onClick={() => setHousehold({ ...household, rentalCarStatus: val })}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {rentalCarStatus === 'need' && (
-            <>
-              <p className="field-hint" style={{ marginBottom: 12 }}>
-                Every link below opens prefilled with pickup &amp; drop-off at{' '}
-                <strong>
-                  {arrivalAirport === 'FLG' ? 'Flagstaff Airport (FLG)' : 'Phoenix Sky Harbor (PHX)'}
-                </strong>{' '}
-                for <strong>{formatNiceDate(arrivalDate)} → {formatNiceDate(departureDate)}</strong>.
-              </p>
-              <div className="rental-chip-grid">
-                {rentalLinks.map((car) => (
-                  <a
-                    key={car.id}
-                    href={car.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rental-link-btn"
-                  >
-                    <span>{car.name}</span>
-                    <span className="rental-badge">{car.badge} ↗</span>
-                  </a>
-                ))}
-              </div>
-            </>
-          )}
-
-          {rentalCarStatus === 'shuttle' && (
-            <p className="field-hint">
-              Tip: <strong>Groome Transportation</strong> runs daily shared airport shuttles from
-              Phoenix Sky Harbor (PHX) directly to Sedona — we’ll also include shuttle times and
-              carpool matching in our Sedona Companion App!
-            </p>
-          )}
-        </div>
-      ) : (
-        <div className="concierge-card">
-          <div className="concierge-card-head">
-            <div>
-              <p className="kicker">Step 2 · Driving to the Venue</p>
-              <h3>Directions to Tlaquepaque Arts &amp; Shopping Village</h3>
+          {originType === 'out-of-state' && (
+            <div className="tag-row" style={{ marginTop: 0, marginBottom: 14 }}>
+              {[
+                ['need', 'Need a Rental Car'],
+                ['booked', 'Rental Already Booked ✓'],
+                ['shuttle', 'Carpool / Groome Shuttle'],
+              ].map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  className={`diet-tag ${rentalCarStatus === val ? 'selected' : ''}`}
+                  onClick={() => setHousehold({ ...household, rentalCarStatus: val })}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-          </div>
-          <p className="field-hint" style={{ marginBottom: 14 }}>
-            <strong>{VENUE_INFO.name}</strong> · {VENUE_INFO.address}. About 2 hours north of
-            Phoenix via I-17 &amp; SR-179, or 45 minutes south of Flagstaff via Oak Creek Canyon.
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          )}
+
+          {rentalCarStatus === 'shuttle' ? (
+            <p className="field-hint">
+              <strong>Groome Transportation</strong> runs daily shared airport shuttles from Phoenix
+              Sky Harbor (PHX) straight to Sedona. Once you arrive, Tlaquepaque is walkable from our
+              nearby hotels!
+            </p>
+          ) : (
+            <div className="rental-chip-grid">
+              {rentalLinks.map((car) => (
+                <a
+                  key={car.id}
+                  href={car.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rental-link-btn"
+                >
+                  <span>{car.name}</span>
+                  <span className="rental-badge">{car.badge} ↗</span>
+                </a>
+              ))}
+            </div>
+          )}
+
+          <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--line)', display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             <a
               href={VENUE_INFO.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary btn-sm"
             >
-              Open Directions in Google Maps ↗
+              Google Maps to Tlaquepaque ↗
             </a>
-            <a
-              href={rentalLinks[0].url}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               className="btn btn-ghost btn-sm"
+              onClick={() => setActivePanel('hotels')}
             >
-              Need a rental car anyway? Compare rates ↗
-            </a>
+              Next: Pick a Hotel Near Tlaquepaque →
+            </button>
           </div>
         </div>
       )}
 
-      {/* 4. CURATED HOTELS NEAR TLAQUEPAQUE */}
-      <div className="concierge-card">
-        <div className="concierge-card-head">
-          <div>
-            <p className="kicker">
-              Step {originType === 'out-of-state' ? '4' : '3'} · Stay Near Tlaquepaque
-            </p>
-            <h3>Recommended Hotels Near Our Venue</h3>
+      {/* PANEL: HOTELS NEAR TLAQUEPAQUE */}
+      {currentTab === 'hotels' && (
+        <div key="panel-hotels" className="concierge-card anim-step-enter">
+          <div className="concierge-card-head">
+            <div>
+              <p className="kicker">Stay Steps From the Venue</p>
+              <h3>Hotels Near Tlaquepaque</h3>
+            </div>
+            <span className="prefill-pill">Dates prefilled: {dateSummary}</span>
           </div>
-          <span className="prefill-pill">Dates prefilled: {dateSummary}</span>
-        </div>
 
-        <p className="field-hint" style={{ marginBottom: 12 }}>
-          Tap <strong>Check Rates</strong> to view live pricing prefilled with your exact dates &amp;
-          party size, or tap <strong>We’re Staying Here</strong> to save your hotel to your RSVP.
-        </p>
-
-        <div className="tag-row" style={{ marginTop: 0, marginBottom: 14 }}>
-          {[
-            ['all', 'All Nearby (6)'],
-            ['walking', 'Walking Distance (2–4 min)'],
-            ['value', 'Great Value'],
-            ['luxury', 'Luxury Creekside'],
-          ].map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={`diet-tag ${hotelFilter === key ? 'selected' : ''}`}
-              onClick={() => setHotelFilter(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="hotel-grid">
-          {filteredHotels.map((hotel) => {
-            const isSelected = household.lodging === hotel.shortName;
-            const links = getHotelBookingLinks(hotel, {
-              arrivalDate,
-              departureDate,
-              guests: pax,
-            });
-            return (
-              <div
-                key={hotel.id}
-                className={`hotel-card ${isSelected ? 'selected' : ''}`}
+          <div className="tag-row" style={{ marginTop: 0, marginBottom: 14 }}>
+            {[
+              ['all', 'All Nearby (6)'],
+              ['walking', '2–4 min Walk'],
+              ['value', 'Great Value'],
+              ['luxury', 'Luxury Creekside'],
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={`diet-tag ${hotelFilter === key ? 'selected' : ''}`}
+                onClick={() => setHotelFilter(key)}
               >
-                <div className="hotel-card-top">
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="hotel-grid">
+            {filteredHotels.map((hotel) => {
+              const isSelected = household.lodging === hotel.shortName;
+              const links = getHotelBookingLinks(hotel, {
+                arrivalDate,
+                departureDate,
+                guests: pax,
+              });
+              return (
+                <div key={hotel.id} className={`hotel-card ${isSelected ? 'selected' : ''}`}>
                   <div>
                     <div className="hotel-distance">
                       {hotel.distance} · {hotel.priceTier}
                     </div>
                     <h4 className="hotel-name">{hotel.shortName}</h4>
+                    <p className="hotel-vibe" style={{ marginTop: 4 }}>{hotel.vibe}</p>
+                  </div>
+                  <div className="hotel-actions">
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${isSelected ? 'btn-sage' : 'btn-secondary'}`}
+                      onClick={() => {
+                        setHousehold({ ...household, lodging: hotel.shortName });
+                        onNotify?.(`Selected ${hotel.shortName}`);
+                      }}
+                    >
+                      {isSelected ? 'Selected ✓' : 'We’re Staying Here'}
+                    </button>
+                    <a
+                      href={links.bookingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hotel-ext-link"
+                    >
+                      Check Rates ↗
+                    </a>
+                    <a
+                      href={links.expediaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hotel-ext-link subtle"
+                    >
+                      Expedia ↗
+                    </a>
                   </div>
                 </div>
-                <p className="hotel-vibe">{hotel.vibe}</p>
-                <div className="hotel-actions">
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${isSelected ? 'btn-sage' : 'btn-secondary'}`}
-                    onClick={() => setHousehold({ ...household, lodging: hotel.shortName })}
-                  >
-                    {isSelected ? 'Selected ✓' : 'We’re Staying Here'}
-                  </button>
-                  <a
-                    href={links.bookingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hotel-ext-link"
-                  >
-                    Check Rates ↗
-                  </a>
-                  <a
-                    href={links.expediaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hotel-ext-link subtle"
-                  >
-                    Expedia ↗
-                  </a>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
 
-        <div className="field-group" style={{ marginTop: 16 }}>
-          <label className="field-label" htmlFor="rsvp-lodging">
-            Your Selected Hotel / Lodging (or enter Airbnb / Still Deciding)
-          </label>
-          <input
-            id="rsvp-lodging"
-            className="input"
-            value={household.lodging || ''}
-            onChange={(e) => setHousehold({ ...household, lodging: e.target.value })}
-            placeholder="Pick a hotel above or type your Airbnb / hotel name"
-          />
+          <div className="field-group" style={{ marginTop: 14 }}>
+            <label className="field-label" htmlFor="rsvp-lodging">
+              Selected Hotel / Airbnb / Local Stay
+            </label>
+            <input
+              id="rsvp-lodging"
+              className="input"
+              value={household.lodging || ''}
+              onChange={(e) => setHousehold({ ...household, lodging: e.target.value })}
+              placeholder="Pick above or type your Airbnb / hotel name"
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

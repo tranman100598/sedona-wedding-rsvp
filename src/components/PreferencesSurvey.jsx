@@ -53,7 +53,14 @@ export const SIGNATURE_COCKTAILS = [
   },
 ];
 
-export function PreferencesSurvey({ household, onHouseholdUpdated, entrees, events, wedding }) {
+export function PreferencesSurvey({
+  household,
+  onHouseholdUpdated,
+  entrees,
+  events,
+  wedding,
+  onNotify,
+}) {
   const [draft, setDraft] = useState(() => ({
     ...household,
     liquorPreferences: household.liquorPreferences || [],
@@ -106,6 +113,7 @@ export function PreferencesSurvey({ household, onHouseholdUpdated, entrees, even
         barNotes: data.household.barNotes || '',
       });
       setSavedNotice('All preferences saved for Tommy & Maxine!');
+      onNotify?.('Preferences saved!');
     } finally {
       setSaving(false);
     }

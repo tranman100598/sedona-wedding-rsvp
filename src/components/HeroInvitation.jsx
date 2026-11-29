@@ -7,17 +7,17 @@ import {
 
 export function HeroInvitation({ wedding, copy, onJumpTo }) {
   return (
-    <section id="invitation" className="hero-section" style={{ paddingBottom: 22 }}>
+    <section id="invitation" className="hero-section" style={{ paddingBottom: 14 }}>
       <div className="container">
-        <article className="stationery-card hero-compact">
+        <article className="stationery-card hero-compact anim-fade-up">
           <div className="stationery-inner-frame">
             <CornerLattice className="corner-ornament corner-tl" />
             <CornerLattice className="corner-ornament corner-tr" />
             <CornerLattice className="corner-ornament corner-bl" />
             <CornerLattice className="corner-ornament corner-br" />
 
-            <div className="hero-seal-row">
-              <DoubleHappinessSeal size={48} />
+            <div className="hero-seal-row" style={{ gap: 10, marginBottom: 10 }}>
+              <DoubleHappinessSeal size={44} />
               <p className="kicker">{copy.ceremonialKicker}</p>
             </div>
 
@@ -27,15 +27,17 @@ export function HeroInvitation({ wedding, copy, onJumpTo }) {
               {wedding.partnerTwo}
             </h1>
 
-            <p className="hero-subtitle">{copy.heroSubtitle}</p>
+            <p className="hero-subtitle" style={{ marginBottom: 16 }}>
+              {copy.heroSubtitle}
+            </p>
 
-            <div className="hero-art-wrap" style={{ maxWidth: 560, marginBottom: 20 }}>
+            <div className="hero-art-wrap" style={{ maxWidth: 560, marginBottom: 16 }}>
               <SedonaRedRocksArt className="hero-art-svg" />
             </div>
 
-            <div className="hero-meta-strip" style={{ marginBottom: 20 }}>
+            <div className="hero-meta-strip" style={{ padding: '12px 0', marginBottom: 18 }}>
               <div className="meta-item">
-                <span className="meta-label">Weekend</span>
+                <span className="meta-label">Date</span>
                 <span className="meta-value">{wedding.weddingDateLabel}</span>
               </div>
               <div className="meta-item">
@@ -43,8 +45,8 @@ export function HeroInvitation({ wedding, copy, onJumpTo }) {
                 <span className="meta-value">{wedding.venueName}</span>
               </div>
               <div className="meta-item">
-                <span className="meta-label">Destination</span>
-                <span className="meta-value">{wedding.locationLabel}</span>
+                <span className="meta-label">RSVP By</span>
+                <span className="meta-value">{wedding.rsvpDeadline}</span>
               </div>
             </div>
 
@@ -52,10 +54,10 @@ export function HeroInvitation({ wedding, copy, onJumpTo }) {
               <button
                 id="hero-rsvp-btn"
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary btn-shimmer"
                 onClick={() => onJumpTo('rsvp')}
               >
-                {copy.ctaRsvp}
+                {copy.ctaRsvp} ↓
               </button>
               <button
                 id="hero-schedule-btn"
@@ -66,10 +68,6 @@ export function HeroInvitation({ wedding, copy, onJumpTo }) {
                 Quick Planning Info
               </button>
             </div>
-
-            <p className="hero-deadline">
-              {copy.rsvpBy} <strong>{wedding.rsvpDeadline}</strong>
-            </p>
           </div>
         </article>
       </div>

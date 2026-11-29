@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { DoubleHappinessSeal } from './Illustrations.jsx';
+import { DoubleHappinessSeal, CelebrationBurst } from './Illustrations.jsx';
 import {
   getHouseholdByCode,
   lookupHousehold,
@@ -15,6 +15,7 @@ export function QuickRsvp({
   initialCode = '',
   onAccountCreated,
   onOpenSignIn,
+  onNotify,
 }) {
   const [step, setStep] = useState(1); // 1: lookup, 2: attend + account, 3: confirmed
   const [query, setQuery] = useState(initialCode);
@@ -164,6 +165,7 @@ export function QuickRsvp({
       });
       setProvisioned(acctResult);
       setStep(3);
+      onNotify?.('RSVP confirmed & Wedding Hub unlocked!');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -171,11 +173,25 @@ export function QuickRsvp({
     }
   }
 
-  function copyClaimUrl(claimCode) {
+  async function shareOrCopyClaimUrl(claimCode, guestName) {
     const base = `${window.location.origin}${window.location.pathname}`;
     const url = `${base}?claim=${encodeURIComponent(claimCode)}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Tommy & Maxine — Sedona Wedding App',
+          text: `Hey ${guestName}! Tap to activate your linked guest account for Tommy & Maxine's wedding at Tlaquepaque:`,
+          url,
+        });
+        onNotify?.(`Shared invite link with ${guestName}!`);
+        return;
+      } catch {
+        // user canceled share sheet — fall back to clipboard
+      }
+    }
     navigator.clipboard?.writeText(url);
     setCopiedClaim(claimCode);
+    onNotify?.(`Copied claim link for ${guestName}`);
     setTimeout(() => setCopiedClaim(''), 2500);
   }
 
@@ -646,8 +662,9 @@ export function QuickRsvp({
 
           {/* STEP 3: UNLOCKED! */}
           {step === 3 && household && (
-            <div className="keepsake-card">
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
+            <div key="rsvp-step-3" className="keepsake-card anim-step-enter" style={{ position: 'relative' }}>
+              <div style={{ position: 'relative', display: 'inline-flex', justifyContent: 'center', marginBottom: 14 }}>
+                <CelebrationBurst active={household.rsvpStatus === 'attending'} />
                 <DoubleHappinessSeal size={66} stamped />
               </div>
               <p className="kicker">{copy.confirmedBanner}</p>
@@ -671,7 +688,7 @@ export function QuickRsvp({
                   <button
                     id="enter-wedding-hub-btn"
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary btn-shimmer"
                     style={{ width: '100%', marginTop: 10 }}
                     onClick={() => onAccountCreated(provisioned.primaryAccount, household)}
                   >
@@ -684,7 +701,7 @@ export function QuickRsvp({
                 <div className="claim-links-panel">
                   <p className="kicker">Accounts Ready for Your Partner / +1</p>
                   <p className="field-hint" style={{ margin: '6px 0 12px' }}>
-                    Share these 1-tap links so everyone in your party gets their own login for the
+                    Send these 1-tap links so everyone in your party gets their own login for the
                     hub, food/liquor surveys, and wedding-day games:
                   </p>
                   <div className="leaderboard-list">
@@ -704,9 +721,13 @@ export function QuickRsvp({
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm"
-                            onClick={() => copyClaimUrl(acct.claimCode)}
+                            onClick={() => shareOrCopyClaimUrl(acct.claimCode, acct.fullName)}
                           >
-                            {copiedClaim === acct.claimCode ? 'Link Copied ✓' : 'Copy Link'}
+                            {copiedClaim === acct.claimCode
+                              ? 'Copied ✓'
+                              : navigator.share
+                                ? 'Text Link'
+                                : 'Copy Link'}
                           </button>
                         </div>
                       ))}

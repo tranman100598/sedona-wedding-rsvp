@@ -26,7 +26,7 @@ export function Header({
         >
           <DoubleHappinessSeal size={28} />
           <span className="brand-monogram">{wedding.monogram}</span>
-          <span className="brand-location">{wedding.locationLabel}</span>
+          <span className="brand-location">Tlaquepaque · Sedona</span>
         </button>
 
         <nav className="header-nav" aria-label="Primary navigation">
@@ -56,14 +56,6 @@ export function Header({
             onClick={() => onJumpTo('planning-basics')}
           >
             Quick Info
-          </button>
-          <button
-            id="nav-host-studio"
-            type="button"
-            className={`nav-link ${view === 'admin' ? 'active' : ''}`}
-            onClick={() => setView('admin')}
-          >
-            {copy.navHost}
           </button>
         </nav>
 

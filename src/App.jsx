@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { COPY } from './i18n/copy.js';
 import { getWeddingConfig, getHouseholdByCode } from './lib/api.js';
 import { getSavedSession, clearSession } from './lib/companionStore.js';
@@ -9,6 +9,7 @@ import { BasicPlanningInfo } from './components/BasicPlanningInfo.jsx';
 import { AdminStudio } from './components/AdminStudio.jsx';
 import { CompanionHub } from './components/CompanionHub.jsx';
 import { AuthModal } from './components/AuthModal.jsx';
+import { Toast } from './components/Toast.jsx';
 import { DoubleHappinessSeal } from './components/Illustrations.jsx';
 
 export default function App() {
@@ -24,6 +25,16 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('signin');
   const [initialClaimCode, setInitialClaimCode] = useState('');
+
+  // Global sleek toast feedback
+  const [toastMsg, setToastMsg] = useState('');
+  const toastTimer = useRef(null);
+
+  const showToast = useCallback((msg) => {
+    setToastMsg(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMsg(''), 2800);
+  }, []);
 
   const loadWedding = useCallback(async () => {
     try {
@@ -95,6 +106,7 @@ export default function App() {
     const hh = await hydrateSessionHousehold(acct);
     if (hh) {
       setView('hub');
+      showToast(`Welcome back, ${acct.fullName.split(' ')[0]}!`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
@@ -104,6 +116,7 @@ export default function App() {
     setSession(null);
     setActiveHousehold(null);
     setView('guest');
+    showToast('Signed out cleanly');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -155,12 +168,16 @@ export default function App() {
             entrees={config.entrees}
             lang={lang}
             onSignOut={handleSignOut}
+            onNotify={showToast}
           />
         ) : view === 'admin' ? (
           <AdminStudio
             wedding={config.wedding}
             events={config.events}
-            onWeddingUpdated={loadWedding}
+            onWeddingUpdated={() => {
+              loadWedding();
+              showToast('Invitation settings updated live!');
+            }}
           />
         ) : (
           <>
@@ -170,6 +187,7 @@ export default function App() {
               events={config.events}
               copy={copy}
               initialCode={initialCode}
+              onNotify={showToast}
               onOpenSignIn={() => {
                 setAuthModalMode('signin');
                 setAuthModalOpen(true);
@@ -194,6 +212,8 @@ export default function App() {
         onAuthenticated={handleAuthenticated}
       />
 
+      <Toast message={toastMsg} />
+
       <footer className={`site-footer ${view === 'hub' ? 'hub-footer-pad' : ''}`}>
         <div className="container">
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
@@ -204,8 +224,21 @@ export default function App() {
             {config.wedding.venueName} · {config.wedding.weddingDateLabel}
           </p>
           <p style={{ marginTop: 4, fontSize: '0.78rem' }}>
-            Chúc Trăm Năm Hạnh Phúc · 百年好合 · Unified Sedona Wedding App
+            Chúc Trăm Năm Hạnh Phúc · 百年好合
           </p>
+          <div style={{ marginTop: 14 }}>
+            <button
+              id="footer-host-studio-btn"
+              type="button"
+              className="footer-admin-link"
+              onClick={() => {
+                setView(view === 'admin' ? (session ? 'hub' : 'guest') : 'admin');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              {view === 'admin' ? '← Back to Wedding App' : 'Host Studio (Couple Login)'}
+            </button>
+          </div>
         </div>
       </footer>
     </>

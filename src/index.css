@@ -1955,29 +1955,521 @@ a {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    min-height: 44px;
-    font-size: 0.72rem;
+    gap: 3px;
+    min-height: 48px;
+    font-size: 0.7rem;
     font-weight: 600;
     color: var(--ink-muted);
     cursor: pointer;
+    transition: color 0.18s ease, transform 0.14s ease;
   }
 
-  .mobile-tab-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: transparent;
-    border: 1.5px solid var(--line-strong);
-    transition: background 0.16s ease, border-color 0.16s ease;
+  .mobile-tab-btn:active {
+    transform: scale(0.92);
+  }
+
+  .mobile-tab-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 26px;
+    border-radius: 999px;
+    transition: background 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .mobile-tab-btn.active {
     color: var(--vermilion);
   }
 
-  .mobile-tab-btn.active .mobile-tab-dot {
-    background: var(--vermilion);
-    border-color: var(--vermilion);
+  .mobile-tab-btn.active .mobile-tab-icon-wrap {
+    background: var(--bg-blush);
+    animation: tabBounce 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* =========================================================
+   TLAQUEPAQUE × SEDONA UI POLISH & INTERACTIVE ANIMATIONS
+   ========================================================= */
+
+/* Countdown Strip */
+.countdown-strip {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cd-box {
+  min-width: 56px;
+  padding: 7px 10px;
+  background: var(--bg-paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.cd-box strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  line-height: 1.05;
+  color: var(--vermilion);
+}
+
+.cd-box span {
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Animated Post-RSVP Checklist Progress Bar */
+.progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-sand);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--terracotta) 0%, var(--sage) 100%);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Travel Concierge Segmented Tab Bar */
+.segment-bar {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: var(--bg-sand);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.segment-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 10px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+}
+
+.segment-btn:active {
+  transform: scale(0.97);
+}
+
+.segment-btn.active {
+  background: var(--bg-card);
+  color: var(--vermilion);
+  box-shadow: 0 3px 10px -4px rgba(58, 32, 20, 0.22);
+}
+
+/* Compact Expandable Tlaquepaque Wedding Day Timeline */
+.timeline-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timeline-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--stagger, 0ms);
+}
+
+.timeline-item.open {
+  border-color: var(--terracotta);
+  box-shadow: var(--shadow-soft);
+}
+
+.timeline-trigger {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.timeline-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.timeline-left .event-svg {
+  width: 50px;
+  height: 50px;
+}
+
+.timeline-title {
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.timeline-spot {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.timeline-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.timeline-chevron {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-sand);
+  color: var(--terracotta-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.timeline-item.open .timeline-chevron {
+  background: var(--vermilion);
+  color: #fff;
+}
+
+.timeline-body {
+  padding: 0 16px 16px 80px;
+}
+
+@media (max-width: 640px) {
+  .timeline-body {
+    padding: 0 14px 14px 14px;
+  }
+  .timeline-left .event-svg {
+    width: 42px;
+    height: 42px;
+  }
+  .segment-btn {
+    padding: 9px 8px;
+    font-size: 0.78rem;
+  }
+}
+
+/* Subtle Footer Couple Login Link */
+.footer-admin-link {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.footer-admin-link:hover {
+  border-color: var(--terracotta);
+  color: var(--ink);
+}
+
+/* Sleek Floating Toast Notification */
+.toast-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 95;
+  pointer-events: none;
+  width: max-content;
+  max-width: 92vw;
+}
+
+@media (max-width: 640px) {
+  .toast-wrap {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+}
+
+.toast-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fffaf4;
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: 0 14px 32px -10px rgba(43, 31, 26, 0.45);
+  animation: toastSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sage);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Subtle Primary CTA Shimmer */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 250, 244, 0.28) 50%,
+    transparent 100%
+  );
+  animation: shimmerSweep 4.2s ease-in-out infinite;
+}
+
+/* Tactile Micro-Animations on Interactive Cards & Chips */
+.choice-btn:active,
+.diet-tag:active,
+.code-chip:active,
+.bingo-cell:active,
+.trivia-opt:active,
+.entree-option:active,
+.origin-choice:active,
+.checklist-item:active {
+  transform: scale(0.96);
+}
+
+.bingo-cell.done {
+  animation: popConfirm 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-card {
+  animation: modalSpring 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Ambient 2D Scene Motion (Sedona × Tlaquepaque) */
+.anim-lantern-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lanternFloatA 5.2s ease-in-out infinite;
+}
+
+.anim-lantern-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lanternFloatB 6.1s ease-in-out infinite;
+}
+
+.anim-cloud-slow {
+  animation: cloudDrift 16s ease-in-out infinite alternate;
+}
+
+.anim-sun-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sunPulse 7s ease-in-out infinite;
+}
+
+.anim-fade-up {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-step-enter {
+  animation: fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 2D Golden Sparkler & Lotus-Petal Celebration Burst */
+.burst-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.burst-particle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--col);
+  opacity: 0;
+  animation: burstFly 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--delay) forwards;
+}
+
+.burst-star {
+  clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+  width: 12px;
+  height: 12px;
+}
+
+.burst-petal {
+  border-radius: 80% 0 80% 0;
+  width: 8px;
+  height: 11px;
+}
+
+@keyframes lanternFloatA {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+@keyframes lanternFloatB {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(1.5deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(-2deg);
+  }
+}
+
+@keyframes cloudDrift {
+  0% {
+    transform: translateX(-8px);
+  }
+  100% {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes sunPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.94;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalSpring {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tabBounce {
+  0% {
+    transform: scale(0.84);
+  }
+  60% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes popConfirm {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmerSweep {
+  0%,
+  65% {
+    left: -120%;
+  }
+  100% {
+    left: 140%;
+  }
+}
+
+@keyframes burstFly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
