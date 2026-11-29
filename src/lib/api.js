@@ -4,7 +4,7 @@
  * to a full localStorage-backed store when hosted statically (e.g. GitHub Pages).
  */
 
-const STORAGE_KEY = 'sedona_rsvp_static_store_v2';
+const STORAGE_KEY = 'sedona_rsvp_static_store_v3';
 let mode = 'unknown'; // 'unknown' | 'server' | 'static'
 
 function createInitialStaticState() {
@@ -29,11 +29,11 @@ function createInitialStaticState() {
       weddingIsoEnd: '2026-10-18',
       rsvpDeadline: 'August 15, 2026',
       locationLabel: 'Sedona, Arizona',
-      venueName: 'Red Rock Courtyard & Mesa Terrace',
-      venueAddress: '525 Boynton Canyon Rd, Sedona, AZ 86336',
+      venueName: 'Tlaquepaque Arts & Shopping Village',
+      venueAddress: '336 State Route 179, Sedona, AZ 86336',
       storyHeading: 'Already Married, Finally Celebrating With Everyone We Love',
       storyBody:
-        'We made it official quietly, and now we are gathering our families and closest friends among the red rocks of Sedona for a weekend where desert warmth meets our Vietnamese and Taiwanese roots — tea, lanterns, mountain sunset, and one unforgettable table.',
+        'We made it official quietly, and now we are gathering our families and closest friends among the sycamore courtyards and red rocks of Tlaquepaque in Sedona — a weekend where desert warmth meets our Vietnamese and Taiwanese roots.',
       allowOpenRsvp: true,
     },
     events: [
@@ -44,10 +44,10 @@ function createInitialStaticState() {
         titleZh: '迎賓茶會與星空夜市',
         dayLabel: 'Friday, Oct 16',
         timeLabel: '6:30 PM – 9:30 PM',
-        venue: 'Canyon Lantern Courtyard',
+        venue: 'Patio de las Campanas, Tlaquepaque',
         attire: 'Desert Smart Casual',
         description:
-          'Settle into Sedona under warm lanterns with high-mountain Taiwanese oolong, boba cocktails, bánh mì sliders, and crispy night-market bites.',
+          'Settle into Sedona under warm courtyard lanterns with high-mountain Taiwanese oolong, boba cocktails, bánh mì sliders, and crispy night-market bites.',
         illustration: 'lantern',
         defaultInvited: true,
       },
@@ -58,7 +58,7 @@ function createInitialStaticState() {
         titleZh: '傳統奉茶儀式',
         dayLabel: 'Saturday, Oct 17',
         timeLabel: '10:00 AM – 11:30 AM',
-        venue: 'Sandstone Sun Pavilion',
+        venue: 'Tlaquepaque Chapel & Courtyard',
         attire: 'Áo Dài, Qipao, or Garden Formal',
         description:
           'An intimate morning honoring both families with traditional Vietnamese and Taiwanese tea blessings, lotus blossoms, and cherished elders.',
@@ -72,10 +72,10 @@ function createInitialStaticState() {
         titleZh: '紅岩證婚與喜宴',
         dayLabel: 'Saturday, Oct 17',
         timeLabel: '4:30 PM – 11:00 PM',
-        venue: 'Mesa Overlook & Starlight Terrace',
+        venue: 'Patio del Norte, Tlaquepaque',
         attire: 'Desert Formal (Terracotta, Sage, Gold or Black)',
         description:
-          'Golden-hour vows framed by Cathedral Rock, followed by a celebratory Vietnamese-Taiwanese banquet, toasts, and dancing beneath the desert stars.',
+          'Golden-hour vows beneath the sycamores and stone arches of Tlaquepaque, followed by a celebratory Vietnamese-Taiwanese banquet, toasts, and dancing under the stars.',
         illustration: 'mesa',
         defaultInvited: true,
       },
@@ -86,7 +86,7 @@ function createInitialStaticState() {
         titleZh: '惜別早茶與越式咖啡',
         dayLabel: 'Sunday, Oct 18',
         timeLabel: '10:00 AM – 12:30 PM',
-        venue: 'Agave Patio',
+        venue: 'Oak Creek Courtyard, Tlaquepaque',
         attire: 'Relaxed Travel Chic',
         description:
           'One last slow morning together over Vietnamese iced coffee, jasmine tea, warm scallion pancakes, and pastries before heading home or exploring Sedona.',

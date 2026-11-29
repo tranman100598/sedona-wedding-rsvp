@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { DoubleHappinessSeal } from './Illustrations.jsx';
+import { TravelConcierge } from './TravelConcierge.jsx';
 import {
   getHouseholdByCode,
   lookupHousehold,
@@ -14,15 +15,6 @@ const DIETARY_OPTIONS = [
   'Nut Allergy',
   'Shellfish Allergy',
   'Dairy-Free',
-];
-
-const LODGING_SUGGESTIONS = [
-  'Enchantment Resort (Boynton Canyon)',
-  "L'Auberge de Sedona",
-  'Amara Resort & Spa',
-  'Ambiente Sedona',
-  'Airbnb / Vacation Home',
-  'Still deciding',
 ];
 
 function downloadCalendarFile(wedding, household, events) {
@@ -601,101 +593,72 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
             </div>
           )}
 
-          {/* STEP 4: TRAVEL, SHUTTLE & WISHES */}
+          {/* STEP 4: TRAVEL CONCIERGE, HOTELS & WISHES */}
           {step === 4 && household && (
             <div>
-              <p className="kicker">Sedona Logistics &amp; Warm Wishes</p>
+              <p className="kicker">Tlaquepaque Travel &amp; Booking Assistant</p>
               <h2 style={{ fontSize: '2rem', marginTop: 4 }}>
-                {anyAttending ? 'Help Us Welcome You to Sedona' : 'Send a Note to the Couple'}
+                {anyAttending
+                  ? 'Plan Your Trip to Tlaquepaque, Sedona'
+                  : 'Send a Note to Tommy & Maxine'}
               </h2>
               <p style={{ color: 'var(--ink-soft)', margin: '6px 0 20px', fontSize: '0.92rem' }}>
                 {anyAttending
-                  ? 'Share your travel plans so our upcoming Sedona Companion App can tailor shuttles, directions, and local picks for you.'
+                  ? 'Tell us where you’re coming from and your dates — we’ll automatically prefill flights, rental cars, and hotels right near Tlaquepaque for you.'
                   : 'We will miss celebrating with you in Sedona — feel free to leave your email and a warm wish below.'}
               </p>
 
-              <div className="form-grid-2">
-                <div className="field-group">
-                  <label className="field-label" htmlFor="rsvp-email">
-                    Email for Updates &amp; Companion App Invite
-                  </label>
-                  <input
-                    id="rsvp-email"
-                    type="email"
-                    className="input"
-                    value={household.email}
-                    onChange={(e) => setHousehold({ ...household, email: e.target.value })}
-                    placeholder="you@example.com"
-                  />
-                </div>
-                <div className="field-group">
-                  <label className="field-label" htmlFor="rsvp-phone">
-                    Mobile Number (optional, for day-of shuttle texts)
-                  </label>
-                  <input
-                    id="rsvp-phone"
-                    type="tel"
-                    className="input"
-                    value={household.phone}
-                    onChange={(e) => setHousehold({ ...household, phone: e.target.value })}
-                    placeholder="(555) 123-4567"
-                  />
-                </div>
-              </div>
-
               {anyAttending && (
-                <>
-                  <div className="form-grid-2" style={{ marginTop: 16 }}>
-                    <div className="field-group">
-                      <label className="field-label" htmlFor="rsvp-arrival">
-                        Sedona Arrival Date
-                      </label>
-                      <input
-                        id="rsvp-arrival"
-                        type="date"
-                        className="input"
-                        value={household.arrivalDate}
-                        onChange={(e) =>
-                          setHousehold({ ...household, arrivalDate: e.target.value })
-                        }
-                      />
-                    </div>
-                    <div className="field-group">
-                      <label className="field-label" htmlFor="rsvp-departure">
-                        Departure Date
-                      </label>
-                      <input
-                        id="rsvp-departure"
-                        type="date"
-                        className="input"
-                        value={household.departureDate}
-                        onChange={(e) =>
-                          setHousehold({ ...household, departureDate: e.target.value })
-                        }
-                      />
-                    </div>
-                  </div>
+                <TravelConcierge
+                  household={household}
+                  setHousehold={setHousehold}
+                  attendingCount={
+                    household.guests.filter((g) =>
+                      Object.values(g.eventResponses || {}).includes('attending')
+                    ).length
+                  }
+                  wedding={wedding}
+                />
+              )}
 
-                  <div className="form-grid-2" style={{ marginTop: 16 }}>
-                    <div className="field-group">
-                      <label className="field-label" htmlFor="rsvp-lodging">
-                        Where are you staying?
-                      </label>
-                      <input
-                        id="rsvp-lodging"
-                        list="sedona-lodging-options"
-                        className="input"
-                        value={household.lodging}
-                        onChange={(e) => setHousehold({ ...household, lodging: e.target.value })}
-                        placeholder="Hotel, resort, Airbnb, or still deciding"
-                      />
-                      <datalist id="sedona-lodging-options">
-                        {LODGING_SUGGESTIONS.map((item) => (
-                          <option key={item} value={item} />
-                        ))}
-                      </datalist>
-                    </div>
-                    <div className="field-group">
+              <div className="concierge-card" style={{ marginTop: 18 }}>
+                <p className="kicker">Contact &amp; Final Touches</p>
+                <h3 style={{ fontSize: '1.4rem', marginTop: 4, marginBottom: 14 }}>
+                  Stay in Touch &amp; Send a Blessing
+                </h3>
+
+                <div className="form-grid-2">
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="rsvp-email">
+                      Email for Updates &amp; Companion App Invite
+                    </label>
+                    <input
+                      id="rsvp-email"
+                      type="email"
+                      className="input"
+                      value={household.email}
+                      onChange={(e) => setHousehold({ ...household, email: e.target.value })}
+                      placeholder="you@example.com"
+                    />
+                  </div>
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="rsvp-phone">
+                      Mobile Number (optional, for weekend shuttle texts)
+                    </label>
+                    <input
+                      id="rsvp-phone"
+                      type="tel"
+                      className="input"
+                      value={household.phone}
+                      onChange={(e) => setHousehold({ ...household, phone: e.target.value })}
+                      placeholder="(555) 123-4567"
+                    />
+                  </div>
+                </div>
+
+                {anyAttending && (
+                  <>
+                    <div className="field-group" style={{ marginTop: 14 }}>
                       <label className="field-label" htmlFor="rsvp-song">
                         Song That Gets You on the Dance Floor
                       </label>
@@ -709,47 +672,47 @@ export function RsvpFlow({ wedding, events, entrees, copy, initialCode = '' }) {
                         placeholder="Artist — Song title"
                       />
                     </div>
-                  </div>
 
-                  <label
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      marginTop: 16,
-                      padding: '12px 14px',
-                      background: 'var(--bg-sand)',
-                      borderRadius: 'var(--radius-sm)',
-                      cursor: 'pointer',
-                      fontSize: '0.9rem',
-                    }}
-                  >
-                    <input
-                      id="rsvp-shuttle-checkbox"
-                      type="checkbox"
-                      checked={household.needsShuttle}
-                      onChange={(e) =>
-                        setHousehold({ ...household, needsShuttle: e.target.checked })
-                      }
-                    />
-                    <span>
-                      Reserve spots for our household on the complimentary Sedona venue shuttle
-                    </span>
+                    <label
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        marginTop: 14,
+                        padding: '12px 14px',
+                        background: 'var(--bg-sand)',
+                        borderRadius: 'var(--radius-sm)',
+                        cursor: 'pointer',
+                        fontSize: '0.9rem',
+                      }}
+                    >
+                      <input
+                        id="rsvp-shuttle-checkbox"
+                        type="checkbox"
+                        checked={household.needsShuttle}
+                        onChange={(e) =>
+                          setHousehold({ ...household, needsShuttle: e.target.checked })
+                        }
+                      />
+                      <span>
+                        Reserve spots for our household on the wedding shuttle to Tlaquepaque
+                      </span>
+                    </label>
+                  </>
+                )}
+
+                <div className="field-group" style={{ marginTop: 14 }}>
+                  <label className="field-label" htmlFor="rsvp-blessing">
+                    Blessing or Note for {wedding.partnerOne} &amp; {wedding.partnerTwo}
                   </label>
-                </>
-              )}
-
-              <div className="field-group" style={{ marginTop: 16 }}>
-                <label className="field-label" htmlFor="rsvp-blessing">
-                  Blessing or Note for {wedding.partnerOne} &amp; {wedding.partnerTwo}
-                </label>
-                <textarea
-                  id="rsvp-blessing"
-                  className="textarea"
-                  value={household.blessingNote}
-                  onChange={(e) => setHousehold({ ...household, blessingNote: e.target.value })}
-                  placeholder="Share a memory, marriage advice, or warm blessing (Chúc trăm năm hạnh phúc · 百年好合)…"
-                />
+                  <textarea
+                    id="rsvp-blessing"
+                    className="textarea"
+                    value={household.blessingNote}
+                    onChange={(e) => setHousehold({ ...household, blessingNote: e.target.value })}
+                    placeholder="Share a memory, marriage advice, or warm blessing (Chúc trăm năm hạnh phúc · 百年好合)…"
+                  />
+                </div>
               </div>
 
               <div className="flow-footer">

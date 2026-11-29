@@ -70,6 +70,12 @@ export function initDb() {
       companion_pass_code TEXT DEFAULT '',
       arrival_date TEXT DEFAULT '',
       departure_date TEXT DEFAULT '',
+      travel_origin_type TEXT DEFAULT 'out-of-state',
+      departure_airport TEXT DEFAULT '',
+      arrival_airport TEXT DEFAULT 'PHX',
+      flight_booked INTEGER NOT NULL DEFAULT 0,
+      flight_details TEXT DEFAULT '',
+      rental_car_status TEXT DEFAULT 'need',
       lodging TEXT DEFAULT '',
       needs_shuttle INTEGER NOT NULL DEFAULT 0,
       song_request TEXT DEFAULT '',
@@ -100,6 +106,22 @@ export function initDb() {
     );
   `);
 
+  // Safe migrations for existing databases
+  const cols = new Set(db.prepare('PRAGMA table_info(households)').all().map((c) => c.name));
+  const extraCols = [
+    ['travel_origin_type', "TEXT DEFAULT 'out-of-state'"],
+    ['departure_airport', "TEXT DEFAULT ''"],
+    ['arrival_airport', "TEXT DEFAULT 'PHX'"],
+    ['flight_booked', 'INTEGER NOT NULL DEFAULT 0'],
+    ['flight_details', "TEXT DEFAULT ''"],
+    ['rental_car_status', "TEXT DEFAULT 'need'"],
+  ];
+  for (const [colName, colDef] of extraCols) {
+    if (!cols.has(colName)) {
+      db.exec(`ALTER TABLE households ADD COLUMN ${colName} ${colDef}`);
+    }
+  }
+
   const existing = db.prepare('SELECT COUNT(*) as count FROM wedding_settings').get();
   if (existing.count === 0) {
     seedDatabase();
@@ -124,10 +146,10 @@ function seedDatabase() {
     '2026-10-18',
     'August 15, 2026',
     'Sedona, Arizona',
-    'Red Rock Courtyard & Mesa Terrace',
-    '525 Boynton Canyon Rd, Sedona, AZ 86336',
+    'Tlaquepaque Arts & Shopping Village',
+    '336 State Route 179, Sedona, AZ 86336',
     'Already Married, Finally Celebrating With Everyone We Love',
-    'We made it official quietly, and now we are gathering our families and closest friends among the red rocks of Sedona for a weekend where desert warmth meets our Vietnamese and Taiwanese roots — tea, lanterns, mountain sunset, and one unforgettable table.',
+    'We made it official quietly, and now we are gathering our families and closest friends among the sycamore courtyards and red rocks of Tlaquepaque in Sedona — a weekend where desert warmth meets our Vietnamese and Taiwanese roots.',
     '8888',
     1
   );
@@ -148,9 +170,9 @@ function seedDatabase() {
       '迎賓茶會與星空夜市',
       'Friday, Oct 16',
       '6:30 PM – 9:30 PM',
-      'Canyon Lantern Courtyard',
+      'Patio de las Campanas, Tlaquepaque',
       'Desert Smart Casual',
-      'Settle into Sedona under warm lanterns with high-mountain Taiwanese oolong, boba cocktails, bánh mì sliders, and crispy night-market bites.',
+      'Settle into Sedona under warm courtyard lanterns with high-mountain Taiwanese oolong, boba cocktails, bánh mì sliders, and crispy night-market bites.',
       'lantern',
       1,
     ],
@@ -162,7 +184,7 @@ function seedDatabase() {
       '傳統奉茶儀式',
       'Saturday, Oct 17',
       '10:00 AM – 11:30 AM',
-      'Sandstone Sun Pavilion',
+      'Tlaquepaque Chapel & Courtyard',
       'Áo Dài, Qipao, or Garden Formal',
       'An intimate morning honoring both families with traditional Vietnamese and Taiwanese tea blessings, lotus blossoms, and cherished elders.',
       'teapot',
@@ -176,9 +198,9 @@ function seedDatabase() {
       '紅岩證婚與喜宴',
       'Saturday, Oct 17',
       '4:30 PM – 11:00 PM',
-      'Mesa Overlook & Starlight Terrace',
+      'Patio del Norte, Tlaquepaque',
       'Desert Formal (Terracotta, Sage, Gold or Black)',
-      'Golden-hour vows framed by Cathedral Rock, followed by a celebratory Vietnamese-Taiwanese banquet, toasts, and dancing beneath the desert stars.',
+      'Golden-hour vows beneath the sycamores and stone arches of Tlaquepaque, followed by a celebratory Vietnamese-Taiwanese banquet, toasts, and dancing under the stars.',
       'mesa',
       1,
     ],
@@ -190,7 +212,7 @@ function seedDatabase() {
       '惜別早茶與越式咖啡',
       'Sunday, Oct 18',
       '10:00 AM – 12:30 PM',
-      'Agave Patio',
+      'Oak Creek Courtyard, Tlaquepaque',
       'Relaxed Travel Chic',
       'One last slow morning together over Vietnamese iced coffee, jasmine tea, warm scallion pancakes, and pastries before heading home or exploring Sedona.',
       'coffee',
@@ -430,6 +452,12 @@ export function hydrateHousehold(householdRow) {
     companionPassCode: householdRow.companion_pass_code || '',
     arrivalDate: householdRow.arrival_date || '',
     departureDate: householdRow.departure_date || '',
+    travelOriginType: householdRow.travel_origin_type || 'out-of-state',
+    departureAirport: householdRow.departure_airport || '',
+    arrivalAirport: householdRow.arrival_airport || 'PHX',
+    flightBooked: Boolean(householdRow.flight_booked),
+    flightDetails: householdRow.flight_details || '',
+    rentalCarStatus: householdRow.rental_car_status || 'need',
     lodging: householdRow.lodging || '',
     needsShuttle: Boolean(householdRow.needs_shuttle),
     songRequest: householdRow.song_request || '',

@@ -184,6 +184,12 @@ app.post('/api/rsvp/submit', (req, res) => {
     phone = '',
     arrivalDate = '',
     departureDate = '',
+    travelOriginType = 'out-of-state',
+    departureAirport = '',
+    arrivalAirport = 'PHX',
+    flightBooked = false,
+    flightDetails = '',
+    rentalCarStatus = 'need',
     lodging = '',
     needsShuttle = false,
     songRequest = '',
@@ -248,6 +254,8 @@ app.post('/api/rsvp/submit', (req, res) => {
   db.prepare(
     `UPDATE households
      SET email = ?, phone = ?, arrival_date = ?, departure_date = ?,
+         travel_origin_type = ?, departure_airport = ?, arrival_airport = ?,
+         flight_booked = ?, flight_details = ?, rental_car_status = ?,
          lodging = ?, needs_shuttle = ?, song_request = ?, blessing_note = ?,
          rsvp_status = ?, companion_pass_code = ?, updated_at = ?
      WHERE id = ?`
@@ -256,6 +264,12 @@ app.post('/api/rsvp/submit', (req, res) => {
     String(phone).trim(),
     String(arrivalDate).trim(),
     String(departureDate).trim(),
+    String(travelOriginType || 'out-of-state').trim(),
+    String(departureAirport).trim().toUpperCase(),
+    String(arrivalAirport || 'PHX').trim().toUpperCase(),
+    flightBooked ? 1 : 0,
+    String(flightDetails).trim(),
+    String(rentalCarStatus || 'need').trim(),
     String(lodging).trim(),
     needsShuttle ? 1 : 0,
     String(songRequest).trim(),
