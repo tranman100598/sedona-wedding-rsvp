@@ -4,8 +4,9 @@ import {
   DoubleHappinessSeal,
   CornerLattice,
 } from './Illustrations.jsx';
+import { CalendarQuickAdd } from './CalendarQuickAdd.jsx';
 
-export function HeroInvitation({ wedding, copy, onJumpTo }) {
+export function HeroInvitation({ wedding, events = [], copy, onJumpTo, onNotify }) {
   return (
     <section id="invitation" className="hero-section" style={{ paddingBottom: 14 }}>
       <div className="container">
@@ -67,6 +68,17 @@ export function HeroInvitation({ wedding, copy, onJumpTo }) {
               >
                 Quick Planning Info
               </button>
+            </div>
+
+            <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--line)' }}>
+              <CalendarQuickAdd
+                wedding={wedding}
+                events={events}
+                showWeddingDay
+                showRsvpReminder
+                compact
+                onNotify={onNotify}
+              />
             </div>
           </div>
         </article>

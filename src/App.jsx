@@ -181,7 +181,13 @@ export default function App() {
           />
         ) : (
           <>
-            <HeroInvitation wedding={config.wedding} copy={copy} onJumpTo={handleJumpTo} />
+            <HeroInvitation
+              wedding={config.wedding}
+              events={config.events}
+              copy={copy}
+              onJumpTo={handleJumpTo}
+              onNotify={showToast}
+            />
             <QuickRsvp
               wedding={config.wedding}
               events={config.events}

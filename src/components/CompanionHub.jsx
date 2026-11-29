@@ -8,6 +8,7 @@ import {
 import { TravelConcierge } from './TravelConcierge.jsx';
 import { PlayArcade } from './PlayArcade.jsx';
 import { PreferencesSurvey, SIGNATURE_COCKTAILS } from './PreferencesSurvey.jsx';
+import { CalendarQuickAdd } from './CalendarQuickAdd.jsx';
 import {
   VENUE_INFO,
   formatNiceDate,
@@ -200,6 +201,18 @@ export function CompanionHub({
                     {household.lodging && (
                       <span className="prefill-pill">Stay: {household.lodging}</span>
                     )}
+                  </div>
+
+                  <div style={{ marginTop: 14 }}>
+                    <CalendarQuickAdd
+                      wedding={wedding}
+                      events={myInvitedEvents}
+                      household={household}
+                      showWeddingDay
+                      showRsvpReminder={false}
+                      compact
+                      onNotify={onNotify}
+                    />
                   </div>
                 </div>
                 <div className="hub-hero-art">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { DoubleHappinessSeal, CelebrationBurst } from './Illustrations.jsx';
+import { CalendarQuickAdd } from './CalendarQuickAdd.jsx';
 import {
   getHouseholdByCode,
   lookupHousehold,
@@ -694,6 +695,17 @@ export function QuickRsvp({
                   >
                     Enter Hub: Food, Bar &amp; Travel Surveys →
                   </button>
+                  <div style={{ marginTop: 12 }}>
+                    <CalendarQuickAdd
+                      wedding={wedding}
+                      events={events}
+                      household={household}
+                      showWeddingDay
+                      showRsvpReminder={false}
+                      compact
+                      onNotify={onNotify}
+                    />
+                  </div>
                 </div>
               )}
 
