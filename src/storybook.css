@@ -241,7 +241,7 @@
 .scene-diorama-svg {
   display: block;
   width: 100%;
-  height: clamp(190px, 31vh, 290px);
+  height: clamp(220px, 35vh, 340px);
 }
 
 .scene-courtyard-canvas {
