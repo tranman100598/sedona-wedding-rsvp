@@ -508,3 +508,144 @@ export function CornerLattice({ className = '' }) {
     </svg>
   );
 }
+
+/**
+ * Handcrafted 2D Spanish terracotta scalloped clay-tile roof trim inspired by Tlaquepaque eaves.
+ */
+export function ClayTileRoofCap({ className = '' }) {
+  const tiles = Array.from({ length: 18 }, (_, i) => i * 32);
+  return (
+    <svg
+      className={`clay-tile-cap ${className}`}
+      viewBox="0 0 576 22"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect width="576" height="8" fill="#B6553C" />
+      {tiles.map((x, idx) => (
+        <path
+          key={x}
+          d={`M${x} 7 H${x + 32} V13 C${x + 32} 19, ${x} 19, ${x} 13 Z`}
+          fill={idx % 2 === 0 ? '#C45F44' : '#A44630'}
+          stroke="#863421"
+          strokeWidth="0.9"
+        />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Handcrafted 2D Tlaquepaque Talavera ceramic corner medallion tile.
+ */
+export function TalaveraTileCorner({ className = '' }) {
+  return (
+    <svg
+      className={`talavera-corner ${className}`}
+      width="34"
+      height="34"
+      viewBox="0 0 34 34"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="M2 32 V2 H32" stroke="#A84A34" strokeWidth="1.5" opacity="0.65" />
+      <path d="M6 26 V6 H26" stroke="#C59B4E" strokeWidth="1" opacity="0.7" />
+      <path d="M6 6 C12 6, 16 10, 16 16 C10 16, 6 12, 6 6 Z" fill="#526652" opacity="0.78" />
+      <circle cx="10.5" cy="10.5" r="2.2" fill="#F8EFE2" />
+      <circle cx="20" cy="10" r="1.8" fill="#B6553C" opacity="0.72" />
+      <circle cx="10" cy="20" r="1.8" fill="#B6553C" opacity="0.72" />
+    </svg>
+  );
+}
+
+/**
+ * Handcrafted 2D Sedona × Tlaquepaque architectural emblems for the arched alcove info niches.
+ */
+export function TlaquepaqueInfoEmblem({ kind }) {
+  switch (kind) {
+    case 'venue':
+      return (
+        <svg className="alcove-emblem" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+          {/* Sedona sun behind bell tower */}
+          <circle cx="58" cy="22" r="13" fill="#E6A178" opacity="0.45" />
+          {/* Tlaquepaque Campanario Bell Tower & Stone Arch */}
+          <path d="M16 62 V34 H72 V62 Z" fill="#F2E2CE" stroke="#9B412B" strokeWidth="1.5" />
+          <path d="M12 35 L44 22 L76 35 Z" fill="#B6553C" />
+          <path d="M35 26 V13 H53 V26 Z" fill="#F6E8D7" stroke="#9B412B" strokeWidth="1.4" />
+          <path d="M32 14 L44 6 L56 14 Z" fill="#B6553C" />
+          <path d="M40 23 V18 Q44 15 48 18 V23" fill="#C59B4E" />
+          {/* Central arched entry */}
+          <path d="M33 62 V45 C33 37, 55 37, 55 45 V62 Z" fill="#7D4A36" opacity="0.22" stroke="#9B412B" strokeWidth="1.5" />
+          {/* Sycamore foliage accents */}
+          <circle cx="22" cy="54" r="7" fill="#5C735A" opacity="0.88" />
+          <circle cx="66" cy="54" r="7" fill="#5C735A" opacity="0.88" />
+          <line x1="10" y1="62" x2="78" y2="62" stroke="#9B412B" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+    case 'travel':
+      return (
+        <svg className="alcove-emblem" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+          <circle cx="44" cy="24" r="14" fill="#E39469" opacity="0.45" />
+          {/* Sedona Cathedral Rock Silhouette */}
+          <path d="M10 56 L24 34 L31 36 L38 22 L47 22 L53 34 L62 28 L78 56 Z" fill="#B6553C" />
+          <path d="M38 22 L47 22 L53 34 L48 56 L32 56 Z" fill="#8C3623" opacity="0.4" />
+          {/* Scenic Oak Creek winding road */}
+          <path d="M44 56 Q34 61 24 65 H64 Q54 61 44 56 Z" fill="#D5B698" />
+          <path d="M44 56 Q42 61 44 65" stroke="#FFF8EF" strokeWidth="1.3" strokeDasharray="3 3" />
+          <line x1="10" y1="56" x2="78" y2="56" stroke="#526652" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'attire':
+      return (
+        <svg className="alcove-emblem" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+          {/* Hanging silk lantern & desert agave motif */}
+          <line x1="44" y1="8" x2="44" y2="17" stroke="#8B241B" strokeWidth="1.5" />
+          <ellipse cx="44" cy="31" rx="16" ry="14" fill="#C94836" opacity="0.92" />
+          <ellipse cx="44" cy="31" rx="8" ry="14" stroke="#F4C77E" strokeWidth="1.1" fill="none" />
+          <rect x="38" y="16" width="12" height="3" fill="#C59B4E" />
+          <rect x="38" y="45" width="12" height="3" fill="#C59B4E" />
+          <line x1="44" y1="48" x2="44" y2="59" stroke="#C59B4E" strokeWidth="1.5" />
+          {/* Desert sage leaves flanking */}
+          <path d="M24 58 Q30 46 38 56" stroke="#526652" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M64 58 Q58 46 50 56" stroke="#526652" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="24" cy="30" r="3" fill="#C59B4E" opacity="0.7" />
+          <circle cx="64" cy="30" r="3" fill="#C59B4E" opacity="0.7" />
+        </svg>
+      );
+    default:
+      // hub / courtyard key
+      return (
+        <svg className="alcove-emblem" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+          {/* Tlaquepaque arched courtyard doorway & golden celebration crest */}
+          <path d="M22 60 V30 C22 14, 66 14, 66 30 V60 Z" fill="#F4E5D3" stroke="#9B412B" strokeWidth="1.6" />
+          <path d="M28 60 V32 C28 20, 60 20, 60 32 V60 Z" stroke="#C59B4E" strokeWidth="1.1" fill="none" />
+          <circle cx="44" cy="38" r="12" fill="#A83226" />
+          <text x="44" y="43.5" textAnchor="middle" fill="#FCEBD4" fontSize="13" fontFamily="'Noto Serif TC', serif">
+            囍
+          </text>
+          <line x1="14" y1="60" x2="74" y2="60" stroke="#9B412B" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
+
+/**
+ * Handcrafted Tlaquepaque wrought-iron & adobe courtyard signage plaque.
+ */
+export function WroughtIronPlaque({ label, subtitle, dark = false }) {
+  return (
+    <div className={`iron-plaque ${dark ? 'dark' : ''}`}>
+      <svg className="iron-scroll left" width="28" height="20" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+        <path d="M27 10 H8 C3 10, 2 4, 7 3 C11 2, 12 7, 8 10 C12 13, 11 18, 7 17 C2 16, 3 10, 8 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+      <div className="iron-plaque-body">
+        <span className="iron-plaque-label">{label}</span>
+        {subtitle && <span className="iron-plaque-sub">{subtitle}</span>}
+      </div>
+      <svg className="iron-scroll right" width="28" height="20" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+        <path d="M1 10 H20 C25 10, 26 4, 21 3 C17 2, 16 7, 20 10 C16 13, 17 18, 21 17 C26 16, 25 10, 20 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
