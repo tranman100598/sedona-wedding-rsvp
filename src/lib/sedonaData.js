@@ -103,26 +103,25 @@ export const EXPLORE_SPOTS = [
 
 export const WEEKEND_FOOD_HIGHLIGHTS = [
   {
-    event: 'Welcome Night Market (Fri)',
+    event: 'Cocktail Hour (Patio de las Campanas)',
     items: [
-      'High-Mountain Taiwanese Oolong & Brown Sugar Boba Bar',
-      'Crispy Pork Belly & Lemongrass Tofu Bánh Mì Sliders',
-      'Taiwanese Five-Spice Popcorn Chicken & Scallion Pancakes',
+      'Signature Cocktails: Oolong Boba Old Fashioned, Lychee Prickly-Pear Spritz & Spicy Tamarind Margarita',
+      'Zero-Proof Bar: High-Mountain Taiwanese Oolong & Desert Jasmine Boba Tea',
+      'Passed Bites: Fresh Lotus-Stem Summer Rolls, Bánh Mì Sliders & Truffle Pork Dumplings',
     ],
   },
   {
-    event: 'Cocktail Hour & Banquet (Sat)',
+    event: 'Dinner Service & Speeches (Patio del Norte)',
     items: [
-      'Signature Cocktails: Oolong Old Fashioned & Lychee Prickly-Pear Spritz',
-      'Passed Bites: Fresh Lotus-Stem Summer Rolls & Truffle Pork Dumplings',
-      'Plated Banquet: Short Rib, Ginger-Oolong Sea Bass, or Lotus Claypot',
+      'Plated Entrées: Lemongrass Five-Spice Short Rib, Ginger-Oolong Sea Bass, or Golden Tofu & Lotus Claypot',
+      'Family Speeches & Table Toasts (Chúc Sức Khỏe · 乾杯!) woven throughout dinner service',
     ],
   },
   {
-    event: 'Farewell Brunch (Sun)',
+    event: 'Dancing & Sparkler Send-Off',
     items: [
-      'Slow-Drip Vietnamese Cà Phê Sữa Đá & Jasmine Milk Tea',
-      'Warm Dim Sum Baskets, Croissants & Desert Citrus Fruit',
+      'Full Open Bar, Late-Night Taiwanese Popcorn Chicken & Vietnamese Cà Phê Espresso Martinis',
+      'Grand Sparkler Farewell Tunnel beneath Tlaquepaque’s glowing archway',
     ],
   },
 ];

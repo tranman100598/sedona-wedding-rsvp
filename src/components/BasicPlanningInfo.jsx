@@ -3,7 +3,7 @@ import { LotusPlumDivider } from './Illustrations.jsx';
 
 /**
  * Compact, scannable pre-RSVP planning essentials so guests have just enough info
- * (dates, venue, airports, hotel range, weekend snapshot) to decide if they can make it.
+ * (dates, venue, airports, hotel range, wedding day schedule) to decide if they can make it.
  */
 export function BasicPlanningInfo({ wedding, events }) {
   return (
@@ -28,8 +28,8 @@ export function BasicPlanningInfo({ wedding, events }) {
             <p className="kicker">When</p>
             <h3>{wedding.weddingDateLabel}</h3>
             <p>
-              Friday evening Welcome Tea &amp; Night Market, Saturday Main Ceremony &amp; Banquet,
-              and Sunday Farewell Cà Phê &amp; Dim Sum. Kindly RSVP by{' '}
+              Afternoon through late evening at Tlaquepaque — Chapel, Cocktail Hour, Ceremony,
+              Dinner &amp; Speeches, Dancing, and a Sparkler Farewell. Kindly RSVP by{' '}
               <strong>{wedding.rsvpDeadline}</strong>.
             </p>
           </article>
@@ -63,23 +63,25 @@ export function BasicPlanningInfo({ wedding, events }) {
           </article>
         </div>
 
-        {/* High-level weekend overview strip */}
+        {/* Wedding Day Schedule At a Glance */}
         <div className="concierge-card" style={{ marginTop: 20 }}>
-          <p className="kicker">Weekend At a Glance</p>
+          <p className="kicker">Wedding Day Schedule (Tentative Times)</p>
           <div className="glance-list">
-            {events.map((ev) => (
+            {events.map((ev, idx) => (
               <div key={ev.id} className="glance-row">
                 <div>
-                  <span className="glance-day">{ev.dayLabel}</span>
+                  <span className="glance-day">
+                    {idx + 1}. {ev.timeLabel}
+                  </span>
                   <strong>{ev.titleEn}</strong>
                   <span className="glance-sub"> · {ev.titleVi} · {ev.titleZh}</span>
                 </div>
-                <span className="glance-time">{ev.timeLabel}</span>
+                <span className="glance-time">{ev.venue.replace(', Tlaquepaque', '')}</span>
               </div>
             ))}
           </div>
           <p className="field-hint" style={{ marginTop: 14 }}>
-            <strong>What unlocks after you RSVP:</strong> Banquet entrée &amp; allergy survey, open
+            <strong>What unlocks after you RSVP:</strong> Dinner entrée &amp; allergy survey, open
             bar &amp; liquor preference survey, one-click prefilled flight/car/hotel bookings near
             Tlaquepaque, Sedona local guide, and cocktail-hour Trivia &amp; Bingo!
           </p>

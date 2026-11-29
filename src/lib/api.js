@@ -4,17 +4,26 @@
  * to a full localStorage-backed store when hosted statically (e.g. GitHub Pages).
  */
 
-const STORAGE_KEY = 'sedona_rsvp_static_store_v4';
+const STORAGE_KEY = 'sedona_rsvp_static_store_v5';
 let mode = 'unknown'; // 'unknown' | 'server' | 'static'
 
 function createInitialStaticState() {
   const allEvents = [
-    'welcome-night-market',
-    'tea-ceremony',
-    'ceremony-banquet',
-    'farewell-brunch',
+    'chapel',
+    'cocktail',
+    'ceremony',
+    'dinner-speeches',
+    'dance',
+    'sparkler-farewell',
   ];
-  const mainEvents = ['welcome-night-market', 'ceremony-banquet', 'farewell-brunch'];
+  const mainEvents = [
+    'chapel',
+    'cocktail',
+    'ceremony',
+    'dinner-speeches',
+    'dance',
+    'sparkler-farewell',
+  ];
 
   return {
     adminPin: '8888',
@@ -24,7 +33,7 @@ function createInitialStaticState() {
       partnerOne: 'Tommy Tran',
       partnerTwo: 'Maxine Yang',
       monogram: 'T & M',
-      weddingDateLabel: 'October 16 – 18, 2026',
+      weddingDateLabel: 'Saturday, October 17, 2026',
       weddingIsoStart: '2026-10-16',
       weddingIsoEnd: '2026-10-18',
       rsvpDeadline: 'August 15, 2026',
@@ -33,64 +42,92 @@ function createInitialStaticState() {
       venueAddress: '336 State Route 179, Sedona, AZ 86336',
       storyHeading: 'Already Married, Finally Celebrating With Everyone We Love',
       storyBody:
-        'We made it official quietly, and now we are gathering our families and closest friends among the sycamore courtyards and red rocks of Tlaquepaque in Sedona — a weekend where desert warmth meets our Vietnamese and Taiwanese roots.',
+        'We made it official quietly, and now we are gathering our families and closest friends among the sycamore courtyards and red rocks of Tlaquepaque in Sedona — a celebration where desert warmth meets our Vietnamese and Taiwanese roots.',
       allowOpenRsvp: true,
     },
     events: [
       {
-        id: 'welcome-night-market',
-        titleEn: 'Welcome Tea & Night Market',
-        titleVi: 'Tiệc Trà & Chợ Đêm Chào Mừng',
-        titleZh: '迎賓茶會與星空夜市',
-        dayLabel: 'Friday, Oct 16',
-        timeLabel: '6:30 PM – 9:30 PM',
-        venue: 'Patio de las Campanas, Tlaquepaque',
-        attire: 'Desert Smart Casual',
+        id: 'chapel',
+        titleEn: 'Chapel Gathering',
+        titleVi: 'Nghi Lễ Tại Nhà Nguyện',
+        titleZh: '教堂祝福儀式',
+        dayLabel: 'Saturday, Oct 17',
+        timeLabel: '3:30 PM – 4:15 PM',
+        venue: 'Tlaquepaque Chapel',
+        attire: 'Desert Formal / Áo Dài / Qipao',
         description:
-          'Settle into Sedona under warm courtyard lanterns with high-mountain Taiwanese oolong, boba cocktails, bánh mì sliders, and crispy night-market bites.',
-        illustration: 'lantern',
+          'Arrive at Tlaquepaque’s historic stone chapel for an intimate gathering, quiet blessings, and family moments before cocktail hour begins.',
+        illustration: 'chapel',
         defaultInvited: true,
       },
       {
-        id: 'tea-ceremony',
-        titleEn: 'Morning Tea Ceremony',
-        titleVi: 'Lễ Vu Quy & Dâng Trà',
-        titleZh: '傳統奉茶儀式',
+        id: 'cocktail',
+        titleEn: 'Cocktail Hour',
+        titleVi: 'Tiệc Cocktail Khai Vị',
+        titleZh: '戶外雞尾酒時光',
         dayLabel: 'Saturday, Oct 17',
-        timeLabel: '10:00 AM – 11:30 AM',
-        venue: 'Tlaquepaque Chapel & Courtyard',
-        attire: 'Áo Dài, Qipao, or Garden Formal',
+        timeLabel: '4:15 PM – 5:15 PM',
+        venue: 'Patio de las Campanas, Tlaquepaque',
+        attire: 'Desert Formal',
         description:
-          'An intimate morning honoring both families with traditional Vietnamese and Taiwanese tea blessings, lotus blossoms, and cherished elders.',
-        illustration: 'teapot',
-        defaultInvited: false,
+          'Mingle beneath the sycamores with signature Vietnamese-Taiwanese cocktails, boba mocktails, passed bites, and live Cocktail Hour Trivia & Bingo.',
+        illustration: 'cocktail',
+        defaultInvited: true,
       },
       {
-        id: 'ceremony-banquet',
-        titleEn: 'Red Rock Vow Renewal & Banquet',
-        titleVi: 'Lễ Tuyên Thệ & Tiệc Cưới',
-        titleZh: '紅岩證婚與喜宴',
+        id: 'ceremony',
+        titleEn: 'Courtyard Ceremony',
+        titleVi: 'Lễ Tuyên Thệ Chính Thức',
+        titleZh: '紅岩庭園證婚儀式',
         dayLabel: 'Saturday, Oct 17',
-        timeLabel: '4:30 PM – 11:00 PM',
+        timeLabel: '5:15 PM – 6:00 PM',
         venue: 'Patio del Norte, Tlaquepaque',
         attire: 'Desert Formal (Terracotta, Sage, Gold or Black)',
         description:
-          'Golden-hour vows beneath the sycamores and stone arches of Tlaquepaque, followed by a celebratory Vietnamese-Taiwanese banquet, toasts, and dancing under the stars.',
-        illustration: 'mesa',
+          'Our official wedding ceremony and vow celebration framed by Tlaquepaque’s stone arches as golden hour glows across Sedona.',
+        illustration: 'ceremony',
         defaultInvited: true,
       },
       {
-        id: 'farewell-brunch',
-        titleEn: 'Farewell Cà Phê & Dim Sum',
-        titleVi: 'Cà Phê Sáng & Điểm Tâm Chia Tay',
-        titleZh: '惜別早茶與越式咖啡',
-        dayLabel: 'Sunday, Oct 18',
-        timeLabel: '10:00 AM – 12:30 PM',
-        venue: 'Oak Creek Courtyard, Tlaquepaque',
-        attire: 'Relaxed Travel Chic',
+        id: 'dinner-speeches',
+        titleEn: 'Dinner Service & Speeches',
+        titleVi: 'Tiệc Tối & Phát Biểu Chúc Mừng',
+        titleZh: '晚宴與親友致詞',
+        dayLabel: 'Saturday, Oct 17',
+        timeLabel: '6:00 PM – 8:00 PM',
+        venue: 'Patio del Norte, Tlaquepaque',
+        attire: 'Desert Formal',
         description:
-          'One last slow morning together over Vietnamese iced coffee, jasmine tea, warm scallion pancakes, and pastries before heading home or exploring Sedona.',
-        illustration: 'coffee',
+          'Plated Vietnamese-Taiwanese × desert dinner service beneath warm lanterns, with heartfelt family speeches and celebratory toasts (Chúc Sức Khỏe · 乾杯!) woven throughout dinner.',
+        illustration: 'dinner',
+        defaultInvited: true,
+      },
+      {
+        id: 'dance',
+        titleEn: 'Dancing Under the Lanterns',
+        titleVi: 'Khiêu Vũ Dưới Ánh Đèn Lồng',
+        titleZh: '星空舞會',
+        dayLabel: 'Saturday, Oct 17',
+        timeLabel: '8:00 PM – 10:00 PM',
+        venue: 'Patio del Norte, Tlaquepaque',
+        attire: 'Bring Dancing Shoes',
+        description:
+          'First dances, open bar, late-night snacks, and a packed dance floor powered by your live song requests under the Sedona night sky.',
+        illustration: 'dance',
+        defaultInvited: true,
+      },
+      {
+        id: 'sparkler-farewell',
+        titleEn: 'Sparkler Farewell Send-Off',
+        titleVi: 'Tiễn Biệt Pháo Hoa Sáng',
+        titleZh: '仙女棒歡送儀式',
+        dayLabel: 'Saturday, Oct 17',
+        timeLabel: '10:00 PM – 10:30 PM',
+        venue: 'Tlaquepaque Main Archway',
+        attire: 'Grab a Sparkler!',
+        description:
+          'Line the cobblestone archway with glowing sparklers to send Tommy & Maxine off in true Sedona starlight magic!',
+        illustration: 'sparklers',
         defaultInvited: true,
       },
     ],
@@ -610,7 +647,11 @@ export async function getAdminOverview(pin) {
         const st = g.eventResponses?.[evId] || 'pending';
         if (eventStats[evId]) eventStats[evId][st] = (eventStats[evId][st] || 0) + 1;
       }
-      if (g.eventResponses?.['ceremony-banquet'] === 'attending' && entreeStats[g.entreeId]) {
+      if (
+        (g.eventResponses?.['dinner-speeches'] === 'attending' ||
+          g.eventResponses?.['ceremony-banquet'] === 'attending') &&
+        entreeStats[g.entreeId]
+      ) {
         entreeStats[g.entreeId].count += 1;
       }
       if (isAtt && ((g.dietaryTags || []).length > 0 || g.allergyNotes)) {

@@ -34,6 +34,7 @@ export function QuickRsvp({
   const [accountPassword, setAccountPassword] = useState('');
   const [provisioned, setProvisioned] = useState(null);
   const [copiedClaim, setCopiedClaim] = useState('');
+  const [expandedGuests, setExpandedGuests] = useState({});
 
   useEffect(() => {
     if (initialCode) {
@@ -413,85 +414,151 @@ export function QuickRsvp({
                 </div>
               </div>
 
-              {household.guests.map((guest) => (
-                <div key={guest.id} className="guest-block">
-                  <div className="guest-block-header">
-                    {guest.isPlusOne ? (
-                      <div style={{ flex: 1, minWidth: 220 }}>
-                        <label className="field-label" htmlFor={`plus-one-${guest.id}`}>
-                          Your +1 Guest’s Name (we’ll create a linked account for them too!)
-                        </label>
-                        <input
-                          id={`plus-one-${guest.id}`}
-                          className="input"
-                          style={{ marginTop: 6 }}
-                          value={guest.fullName}
-                          onChange={(e) =>
-                            updateGuest(guest.id, (g) => ({ ...g, fullName: e.target.value }))
-                          }
-                          placeholder="Enter your +1's full name"
-                        />
-                      </div>
-                    ) : (
-                      <div className="guest-name-title">
-                        {guest.fullName}
-                        {guest.isChild && (
-                          <span
-                            style={{
-                              marginLeft: 8,
-                              fontSize: '0.78rem',
-                              color: 'var(--ink-muted)',
-                              fontFamily: 'var(--font-sans)',
-                            }}
-                          >
-                            (Child)
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
+              {household.guests.map((guest) => {
+                const guestAttendingCount = invitedEventObjects.filter(
+                  (ev) => (guest.eventResponses?.[ev.id] || 'attending') === 'attending'
+                ).length;
+                const guestAttending = guestAttendingCount > 0;
+                const isExpanded = Boolean(expandedGuests[guest.id]);
 
-                  {invitedEventObjects.map((ev) => {
-                    const st = guest.eventResponses?.[ev.id] || 'attending';
-                    return (
-                      <div key={ev.id} className="event-rsvp-row">
-                        <div>
-                          <div style={{ fontWeight: 600, fontSize: '0.94rem' }}>{ev.titleEn}</div>
-                          <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                            {ev.dayLabel} · {ev.timeLabel}
-                          </div>
+                const setGuestAll = (status) => {
+                  updateGuest(guest.id, (g) => {
+                    const nextResp = { ...g.eventResponses };
+                    for (const ev of invitedEventObjects) nextResp[ev.id] = status;
+                    return { ...g, eventResponses: nextResp };
+                  });
+                };
+
+                return (
+                  <div key={guest.id} className="guest-block">
+                    <div className="guest-block-header">
+                      {guest.isPlusOne ? (
+                        <div style={{ flex: 1, minWidth: 220 }}>
+                          <label className="field-label" htmlFor={`plus-one-${guest.id}`}>
+                            Your +1 Guest’s Name (we’ll create a linked account for them too!)
+                          </label>
+                          <input
+                            id={`plus-one-${guest.id}`}
+                            className="input"
+                            style={{ marginTop: 6 }}
+                            value={guest.fullName}
+                            onChange={(e) =>
+                              updateGuest(guest.id, (g) => ({ ...g, fullName: e.target.value }))
+                            }
+                            placeholder="Enter your +1's full name"
+                          />
                         </div>
-                        <div className="toggle-pair">
-                          <button
-                            type="button"
-                            className={`choice-btn accept ${st === 'attending' ? 'selected' : ''}`}
-                            onClick={() =>
-                              updateGuest(guest.id, (g) => ({
-                                ...g,
-                                eventResponses: { ...g.eventResponses, [ev.id]: 'attending' },
-                              }))
-                            }
-                          >
-                            {copy.attending}
-                          </button>
-                          <button
-                            type="button"
-                            className={`choice-btn decline ${st === 'declined' ? 'selected' : ''}`}
-                            onClick={() =>
-                              updateGuest(guest.id, (g) => ({
-                                ...g,
-                                eventResponses: { ...g.eventResponses, [ev.id]: 'declined' },
-                              }))
-                            }
-                          >
-                            {copy.declining}
-                          </button>
+                      ) : (
+                        <div className="guest-name-title">
+                          {guest.fullName}
+                          {guest.isChild && (
+                            <span
+                              style={{
+                                marginLeft: 8,
+                                fontSize: '0.78rem',
+                                color: 'var(--ink-muted)',
+                                fontFamily: 'var(--font-sans)',
+                              }}
+                            >
+                              (Child)
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Clean single Wedding Day toggle */}
+                    <div className="event-rsvp-row" style={{ borderBottom: isExpanded ? '1px dashed var(--line)' : 'none' }}>
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: '0.94rem' }}>
+                          Wedding Celebration · {wedding.weddingDateLabel}
+                        </div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+                          Chapel, Cocktail Hour, Ceremony, Dinner &amp; Speeches, Dance &amp; Sparklers
+                          {guestAttending && guestAttendingCount < invitedEventObjects.length
+                            ? ` (${guestAttendingCount} of ${invitedEventObjects.length} parts)`
+                            : ''}
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-              ))}
+                      <div className="toggle-pair">
+                        <button
+                          type="button"
+                          className={`choice-btn accept ${guestAttending ? 'selected' : ''}`}
+                          onClick={() => setGuestAll('attending')}
+                        >
+                          {copy.attending}
+                        </button>
+                        <button
+                          type="button"
+                          className={`choice-btn decline ${!guestAttending ? 'selected' : ''}`}
+                          onClick={() => setGuestAll('declined')}
+                        >
+                          {copy.declining}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: 6 }}>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ padding: '4px 8px', fontSize: '0.78rem' }}
+                        onClick={() =>
+                          setExpandedGuests((prev) => ({
+                            ...prev,
+                            [guest.id]: !prev[guest.id],
+                          }))
+                        }
+                      >
+                        {isExpanded
+                          ? 'Hide individual schedule segments ▲'
+                          : 'Only attending part of the day? Customize segments ▾'}
+                      </button>
+                    </div>
+
+                    {isExpanded &&
+                      invitedEventObjects.map((ev) => {
+                        const st = guest.eventResponses?.[ev.id] || 'attending';
+                        return (
+                          <div key={ev.id} className="event-rsvp-row">
+                            <div>
+                              <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{ev.titleEn}</div>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                                {ev.timeLabel} · {ev.venue.replace(', Tlaquepaque', '')}
+                              </div>
+                            </div>
+                            <div className="toggle-pair">
+                              <button
+                                type="button"
+                                className={`choice-btn accept ${st === 'attending' ? 'selected' : ''}`}
+                                onClick={() =>
+                                  updateGuest(guest.id, (g) => ({
+                                    ...g,
+                                    eventResponses: { ...g.eventResponses, [ev.id]: 'attending' },
+                                  }))
+                                }
+                              >
+                                Going
+                              </button>
+                              <button
+                                type="button"
+                                className={`choice-btn decline ${st === 'declined' ? 'selected' : ''}`}
+                                onClick={() =>
+                                  updateGuest(guest.id, (g) => ({
+                                    ...g,
+                                    eventResponses: { ...g.eventResponses, [ev.id]: 'declined' },
+                                  }))
+                                }
+                              >
+                                Can’t Make It
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                );
+              })}
 
               {/* Create Guest Account Box */}
               <div className="concierge-card" style={{ marginTop: 18 }}>

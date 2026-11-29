@@ -228,78 +228,127 @@ export function LotusPlumDivider({ className = '' }) {
 }
 
 /**
- * Crisp 2D monoline illustrations for the four weekend events.
+ * Crisp 2D monoline illustrations for the wedding day timeline moments.
  */
 export function EventIllustration({ type }) {
   switch (type) {
-    case 'lantern':
+    case 'chapel':
       return (
         <svg viewBox="0 0 80 80" fill="none" className="event-svg" aria-hidden="true">
           <circle cx="40" cy="40" r="34" fill="#F4EBE0" />
-          <line x1="40" y1="12" x2="40" y2="20" stroke="#A83226" strokeWidth="1.5" />
-          <rect x="33" y="20" width="14" height="4" rx="1" fill="#C59B4E" />
-          <ellipse cx="40" cy="39" rx="16" ry="15" fill="#D96B4F" opacity="0.22" stroke="#A83226" strokeWidth="1.5" />
-          <path d="M40 24 C34 31, 34 47, 40 54" stroke="#A83226" strokeWidth="1.2" />
-          <path d="M40 24 C46 31, 46 47, 40 54" stroke="#A83226" strokeWidth="1.2" />
-          <rect x="34" y="54" width="12" height="3.5" rx="1" fill="#C59B4E" />
-          <line x1="40" y1="57.5" x2="40" y2="67" stroke="#A83226" strokeWidth="1.4" />
-          <circle cx="40" cy="67" r="1.8" fill="#C59B4E" />
-        </svg>
-      );
-    case 'teapot':
-      return (
-        <svg viewBox="0 0 80 80" fill="none" className="event-svg" aria-hidden="true">
-          <circle cx="40" cy="40" r="34" fill="#ECF1EC" />
-          {/* Celadon teapot */}
+          {/* Tlaquepaque stone chapel silhouette */}
           <path
-            d="M24 44 C24 34, 31 29, 41 29 C51 29, 57 34, 57 44 C57 52, 51 56, 41 56 C31 56, 24 52, 24 44 Z"
-            fill="#5C6E5B"
-            opacity="0.22"
-            stroke="#445744"
-            strokeWidth="1.5"
-          />
-          {/* Spout */}
-          <path d="M24 42 C18 41, 16 36, 15 32" stroke="#445744" strokeWidth="1.5" strokeLinecap="round" />
-          {/* Handle */}
-          <path d="M57 36 C64 36, 65 47, 56 49" stroke="#445744" strokeWidth="1.5" strokeLinecap="round" />
-          {/* Lid & knob */}
-          <path d="M33 29 Q41 24 49 29" stroke="#445744" strokeWidth="1.5" />
-          <circle cx="41" cy="24" r="2.2" fill="#A83226" />
-          {/* Steam wisps */}
-          <path d="M37 19 Q39 16 37 13" stroke="#C59B4E" strokeWidth="1.1" strokeLinecap="round" />
-          <path d="M44 19 Q46 16 44 13" stroke="#C59B4E" strokeWidth="1.1" strokeLinecap="round" />
-        </svg>
-      );
-    case 'mesa':
-      return (
-        <svg viewBox="0 0 80 80" fill="none" className="event-svg" aria-hidden="true">
-          <circle cx="40" cy="40" r="34" fill="#F4E7DD" />
-          {/* Sun */}
-          <circle cx="40" cy="31" r="10" fill="#DF8E66" opacity="0.55" />
-          {/* Simple 2D red rock arch / mesa */}
-          <path
-            d="M16 56 L24 44 L29 31 L36 31 L39 40 L44 27 L52 28 L57 42 L64 56 Z"
-            fill="#B6553C"
-            opacity="0.28"
+            d="M22 58 V35 L40 21 L58 35 V58 Z"
+            fill="#D89E7E"
+            opacity="0.25"
             stroke="#9B412B"
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          <line x1="14" y1="56" x2="66" y2="56" stroke="#9B412B" strokeWidth="1.5" strokeLinecap="round" />
+          {/* Bell archway at crest */}
+          <path d="M36 24 V17 Q40 13 44 17 V24" stroke="#9B412B" strokeWidth="1.4" />
+          <circle cx="40" cy="19.5" r="1.8" fill="#C59B4E" />
+          {/* Arched wooden chapel door */}
+          <path
+            d="M34 58 V44 Q40 38 46 44 V58"
+            fill="#A83226"
+            opacity="0.2"
+            stroke="#9B412B"
+            strokeWidth="1.4"
+          />
+          <line x1="18" y1="58" x2="62" y2="58" stroke="#9B412B" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       );
-    default:
+    case 'cocktail':
+      return (
+        <svg viewBox="0 0 80 80" fill="none" className="event-svg" aria-hidden="true">
+          <circle cx="40" cy="40" r="34" fill="#ECF1EC" />
+          {/* Coupe glass */}
+          <path
+            d="M24 28 H56 C55 39, 49 44, 40 44 C31 44, 25 39, 24 28 Z"
+            fill="#D96B4F"
+            opacity="0.22"
+            stroke="#445744"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <line x1="40" y1="44" x2="40" y2="59" stroke="#445744" strokeWidth="1.5" />
+          <line x1="31" y1="59" x2="49" y2="59" stroke="#445744" strokeWidth="1.5" strokeLinecap="round" />
+          {/* Citrus garnish & bubbles */}
+          <circle cx="52" cy="26" r="4.5" stroke="#C59B4E" strokeWidth="1.3" />
+          <circle cx="35" cy="21" r="1.4" fill="#A83226" />
+          <circle cx="43" cy="18" r="1.2" fill="#C59B4E" />
+        </svg>
+      );
+    case 'ceremony':
+    case 'mesa':
+      return (
+        <svg viewBox="0 0 80 80" fill="none" className="event-svg" aria-hidden="true">
+          <circle cx="40" cy="40" r="34" fill="#F4E7DD" />
+          {/* Sun & Tlaquepaque ceremony arch */}
+          <circle cx="40" cy="30" r="9" fill="#DF8E66" opacity="0.5" />
+          <path
+            d="M22 57 V36 C22 24, 58 24, 58 36 V57"
+            stroke="#9B412B"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          {/* Minimal lotus/floral crest on arch */}
+          <path d="M40 21 C43 25, 43 28, 40 31 C37 28, 37 25, 40 21 Z" fill="#A83226" opacity="0.85" />
+          <path d="M31 57 L36 47 L40 50 L45 45 L50 57" stroke="#5C6E5B" strokeWidth="1.3" strokeLinejoin="round" />
+          <line x1="16" y1="57" x2="64" y2="57" stroke="#9B412B" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      );
+    case 'dinner':
       return (
         <svg viewBox="0 0 80 80" fill="none" className="event-svg" aria-hidden="true">
           <circle cx="40" cy="40" r="34" fill="#F3ECE3" />
-          {/* Vietnamese phin coffee filter & glass */}
-          <rect x="28" y="34" width="24" height="22" rx="3" fill="#C59B4E" opacity="0.22" stroke="#5A3E31" strokeWidth="1.5" />
-          <line x1="25" y1="34" x2="55" y2="34" stroke="#5A3E31" strokeWidth="1.5" strokeLinecap="round" />
-          <rect x="31" y="22" width="18" height="12" rx="1.5" fill="#F8F3EC" stroke="#5A3E31" strokeWidth="1.5" />
-          <line x1="36" y1="19" x2="44" y2="19" stroke="#A83226" strokeWidth="1.5" strokeLinecap="round" />
-          <line x1="40" y1="19" x2="40" y2="22" stroke="#A83226" strokeWidth="1.5" />
-          {/* Condensed milk layer */}
-          <line x1="29" y1="49" x2="51" y2="49" stroke="#C59B4E" strokeWidth="1.2" />
+          {/* Stoneware dinner plate */}
+          <circle cx="38" cy="43" r="15" fill="#F8F3EC" stroke="#9B412B" strokeWidth="1.5" />
+          <circle cx="38" cy="43" r="10" stroke="#C59B4E" strokeWidth="1.1" opacity="0.8" />
+          {/* Pair of chopsticks resting across right side */}
+          <line x1="56" y1="22" x2="52" y2="58" stroke="#5A3E31" strokeWidth="1.4" strokeLinecap="round" />
+          <line x1="61" y1="23" x2="56" y2="58" stroke="#5A3E31" strokeWidth="1.4" strokeLinecap="round" />
+          {/* Warm toast / speech sparkle above */}
+          <path d="M38 19 V24 M35.5 21.5 H40.5" stroke="#A83226" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+      );
+    case 'dance':
+    case 'lantern':
+      return (
+        <svg viewBox="0 0 80 80" fill="none" className="event-svg" aria-hidden="true">
+          <circle cx="40" cy="40" r="34" fill="#F4EBE0" />
+          {/* Glowing lanterns & musical note */}
+          <line x1="30" y1="14" x2="30" y2="22" stroke="#A83226" strokeWidth="1.3" />
+          <ellipse cx="30" cy="34" rx="11" ry="11" fill="#D96B4F" opacity="0.24" stroke="#A83226" strokeWidth="1.4" />
+          <line x1="30" y1="45" x2="30" y2="52" stroke="#C59B4E" strokeWidth="1.3" />
+          {/* Music note */}
+          <path d="M49 52 V30 L60 27 V48" stroke="#445744" strokeWidth="1.5" strokeLinejoin="round" />
+          <circle cx="46.5" cy="52.5" r="3.2" fill="#445744" />
+          <circle cx="57.5" cy="48.5" r="3.2" fill="#445744" />
+        </svg>
+      );
+    default:
+      // sparklers
+      return (
+        <svg viewBox="0 0 80 80" fill="none" className="event-svg" aria-hidden="true">
+          <circle cx="40" cy="40" r="34" fill="#F6ECE4" />
+          {/* Crossed sparkler wands */}
+          <line x1="25" y1="59" x2="45" y2="33" stroke="#5A3E31" strokeWidth="1.6" strokeLinecap="round" />
+          <line x1="55" y1="59" x2="35" y2="33" stroke="#5A3E31" strokeWidth="1.6" strokeLinecap="round" />
+          {/* Clean 2D geometric star bursts */}
+          <g stroke="#C59B4E" strokeWidth="1.5" strokeLinecap="round">
+            <line x1="40" y1="17" x2="40" y2="27" />
+            <line x1="35" y1="22" x2="45" y2="22" />
+            <line x1="36.5" y1="18.5" x2="43.5" y2="25.5" />
+            <line x1="43.5" y1="18.5" x2="36.5" y2="25.5" />
+          </g>
+          <g stroke="#A83226" strokeWidth="1.3" strokeLinecap="round">
+            <line x1="26" y1="28" x2="26" y2="34" />
+            <line x1="23" y1="31" x2="29" y2="31" />
+            <line x1="54" y1="28" x2="54" y2="34" />
+            <line x1="51" y1="31" x2="57" y2="31" />
+          </g>
         </svg>
       );
   }

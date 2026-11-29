@@ -367,7 +367,9 @@ app.get('/api/admin/overview', requireAdminPin, (_req, res) => {
         }
       }
 
-      const attendingBanquet = g.eventResponses['ceremony-banquet'] === 'attending';
+      const attendingBanquet =
+        g.eventResponses['dinner-speeches'] === 'attending' ||
+        g.eventResponses['ceremony-banquet'] === 'attending';
       if (attendingBanquet && g.entreeId && entreeStats[g.entreeId]) {
         entreeStats[g.entreeId].count += 1;
       }
